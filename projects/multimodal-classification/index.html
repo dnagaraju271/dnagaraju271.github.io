@@ -134,9 +134,9 @@ Image feature vector                         ↓
                       ↓
                   Dropout
                       ↓
-              Six sigmoid outputs
+              Seven sigmoid outputs
                       ↓
-      bicycle · bird · bus · cat · dog · horse</div>
+      bicycle · bird · bus · cat · dog · horse · motorcycle</div>
 </div>
 
 <div class="box">
@@ -147,13 +147,13 @@ Image feature vector                         ↓
 <div><span class="miniLabel">TOTAL</span><strong>3,750 paired images</strong></div>
 </div>
 <p>The subset was prepared from MS COCO 2017 instance annotations and captions. Ground-truth labels are derived from object categories in the annotations; captions are model inputs, not the source of the labels. All captions for an image are joined into one text input and each image appears once in the manifest.</p>
-<p>The task is multi-label: an image can contain more than one target category. The six configured categories are bicycle, bird, bus, cat, dog and horse. The subset selection process favours under-represented target classes, so this is a selected, approximately class-balanced subset rather than a random sample of the full COCO distribution.</p>
+<p>The task is multi-label: an image can contain more than one target category. The seven configured categories are bicycle, bird, bus, cat, dog, horse and motorcycle. The updated sampler selects equal quotas of single-category images for each class and a separate multi-label stratum. For the 3,000/750 subset sizes, it targets 372/93 single-category images per class and 396/99 multi-label images. The seven-class manifest and models are pending regeneration and retraining.</p>
 <div class="mm-note">Split safeguard: official COCO train2017 and val2017 image IDs are kept separate. Text vocabulary is fitted on training captions only. Cross-validation and hyperparameter search are planned on train2017 only; the official validation partition is reserved for final reporting.</div>
 </div>
 
 <div class="box" id="results">
-<h3>Initial Held-Out Validation Results</h3>
-<p>All three models were evaluated on the same 750-image official validation subset at an independent sigmoid threshold of 0.50.</p>
+<h3>Archived Six-Class Baseline Results</h3>
+<p>These results belong to the original six-class model (bicycle, bird, bus, cat, dog and horse), evaluated on 750 official validation images at a sigmoid threshold of 0.50. They are historical baseline results and do not represent the new seven-class model, which is still being regenerated and retrained.</p>
 <div class="mm-stats">
 <div class="mm-stat"><span>BEST MACRO F1 · FUSION</span><b>0.7593</b><span>Multimodal model</span></div>
 <div class="mm-stat"><span>BEST mAP · FUSION</span><b>0.9036</b><span>Mean average precision</span></div>
@@ -172,7 +172,7 @@ Image feature vector                         ↓
 <div class="mm-bar-row"><span>Text BiLSTM</span><div class="mm-track"><div class="mm-fill" style="width:75.51%"></div></div><strong>0.755</strong></div>
 <div class="mm-bar-row"><span>Fusion</span><div class="mm-track"><div class="mm-fill" style="width:75.93%"></div></div><strong>0.759</strong></div>
 </div>
-<div class="mm-callout"><strong>Interpretation</strong><p style="margin-bottom:0">Fusion produced the highest macro F1 and mAP in this run. Its macro-F1 gain over the text-only model is small (+0.0042), and exact-match accuracy is unchanged. The clearest improvement is mAP (+0.0634 over text-only), suggesting better ranking of relevant labels. Cross-validation and repeated runs are still needed before claiming a robust general improvement.</p></div>
+<div class="mm-callout"><strong>Interpretation</strong><p style="margin-bottom:0">Fusion produced the highest macro F1 and mAP in this run. Its macro-F1 gain over the text-only model is small (+0.0042), and exact-match accuracy is unchanged. The clearest improvement is mAP (+0.0634 over text-only), suggesting better ranking of relevant labels. These findings apply only to the archived six-class baseline. The new seven-class model requires its own evaluation; cross-validation and repeated runs are still needed before claiming a robust general improvement.</p></div>
 <p class="mm-note">These are actual initial-run results from the selected 3,750-image subset, not cross-validation averages. The class-balanced selection process and caption content may influence performance.</p>
 </div>
 
