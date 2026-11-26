@@ -95,7 +95,7 @@
 
 <section class="metrics" aria-label="Model setup">
   <div class="metric"><span>MODEL BRANCHES</span><strong>3 trained models</strong></div>
-  <div class="metric"><span>TARGET CLASSES</span><strong>6 labels</strong></div>
+  <div class="metric"><span>TARGET CLASSES</span><strong>7 labels</strong></div>
   <div class="metric"><span>IMAGE INPUT</span><strong>224 × 224 RGB</strong></div>
 </section>
 
@@ -133,10 +133,10 @@
       <div class="datasetMetric"><span>Total paired images</span><strong>3,750</strong></div>
       <div class="datasetMetric"><span>Target classes</span><strong>6</strong></div>
     </div>
-    <p class="dashNote" style="margin:13px 0 0">Selected MS COCO 2017 subset. Ground-truth labels come from instance annotations; captions are the text-model input. The split uses separate official train2017 and val2017 images.</p>
-    <div class="classPills" aria-label="Six target classes"><span>Bicycle</span><span>Bird</span><span>Bus</span><span>Cat</span><span>Dog</span><span>Horse</span></div>
-    <h3 class="validationTitle">Saved held-out validation results · 750 images</h3>
-    <p class="metricsMessage" id="validation-source-note">Recorded evaluation from your saved model comparison. These figures remain visible when the local API is offline.</p>
+    <p class="dashNote" style="margin:13px 0 0">Seven selected MS COCO 2017 categories: bicycle, bird, bus, cat, dog, horse and motorcycle. Ground-truth labels come from instance annotations; captions are the text-model input. The split uses separate official train2017 and val2017 images. The seven-class manifest and models are being regenerated; older model artifacts will be rejected by the API.</p>
+    <div class="classPills" aria-label="Six target classes"><span>Bicycle</span><span>Bird</span><span>Bus</span><span>Cat</span><span>Dog</span><span>Horse</span><span>Motorcycle</span></div>
+    <h3 class="validationTitle">Archived six-class baseline metrics · 750 images</h3>
+    <p class="metricsMessage" id="validation-source-note">Historical six-class evaluation only. These figures are NOT seven-class results. They remain visible offline until the new seven-class models have been trained and evaluated.</p>
     <div class="validationGrid" id="validation-metrics" aria-live="polite">
       <article class="validationCard"><h4>Image-only CNN</h4><div class="validationMetric"><span>Macro F1</span><strong>0.7043</strong></div><div class="validationMetric"><span>Micro F1</span><strong>0.6972</strong></div><div class="validationMetric"><span>mAP</span><strong>0.8536</strong></div><div class="validationMetric"><span>Exact match</span><strong>0.4000</strong></div></article>
       <article class="validationCard"><h4>Text-only BiLSTM</h4><div class="validationMetric"><span>Macro F1</span><strong>0.7551</strong></div><div class="validationMetric"><span>Micro F1</span><strong>0.7471</strong></div><div class="validationMetric"><span>mAP</span><strong>0.8402</strong></div><div class="validationMetric"><span>Exact match</span><strong>0.5067</strong></div></article>
@@ -265,7 +265,7 @@ async function loadValidationMetrics(){
   if(sourceNote)sourceNote.textContent="Loaded the saved evaluation report from your running local FastAPI service.";
  }catch(error){
   const sourceNote=$("validation-source-note");
-  if(sourceNote)sourceNote.textContent="Showing the saved validation results recorded for this project. Start and connect the local API to refresh them from the evaluation JSON file.";
+  if(sourceNote)sourceNote.textContent="Showing the archived six-class baseline only. Start the API with compatible seven-class models to replace these metrics with the new evaluation report.";
  }
 }
 async function connect(){
