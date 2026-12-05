@@ -34,27 +34,23 @@ body:has(.mm) #space{opacity:.28}
 .mm .mm-lede{color:var(--mm-muted);max-width:64ch;margin-top:14px;font-size:17px}
 .mm-num{font-variant-numeric:tabular-nums}
 
-/* Intro + connection */
+/* Intro and model status */
 .mm-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-bottom:28px;border-bottom:1px solid var(--mm-rule)}
 .mm-status{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--mm-muted);white-space:nowrap}
 .mm-status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mm-faint)}
 .mm-status[data-state="online"]{color:var(--mm-ok)}.mm-status[data-state="online"]::before{background:var(--mm-ok)}
 .mm-status[data-state="error"]{color:var(--mm-warn)}.mm-status[data-state="error"]::before{background:var(--mm-warn)}
 .mm-status[data-state="checking"]::before{background:var(--mm-text)}
-.mm-connect{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--mm-rule)}
-.mm-connect label{font-size:14px;color:var(--mm-muted)}
-.mm-input{min-width:0;flex:1 1 260px;max-width:380px;padding:10px 12px;border:1px solid var(--mm-rule-strong);border-radius:8px;background:var(--mm-surface);color:var(--mm-ink);font:inherit;font-size:15px}
-.mm-input:focus{border-color:var(--mm-image);outline:none}
 .mm-btn{border:1px solid var(--mm-rule-strong);border-radius:8px;background:var(--mm-surface-2);color:var(--mm-ink);font:inherit;font-size:15px;font-weight:500;padding:10px 16px;cursor:pointer}
 .mm-btn:hover{border-color:var(--mm-muted)}
 .mm-btn:disabled{opacity:.5;cursor:not-allowed}
 .mm-btn-primary{background:var(--mm-image);border-color:var(--mm-image);color:#02111a;font-weight:600}
 .mm-btn-primary:hover{background:#6fe6ff;border-color:#6fe6ff}
-.mm-help{flex-basis:100%;font-size:14px;color:var(--mm-muted)}
-.mm-help summary{cursor:pointer;color:var(--mm-ink);width:max-content}
-.mm-help ol{margin:10px 0 0;padding-left:22px;max-width:72ch}
-.mm-help li{margin:4px 0}
-.mm-help code{font-size:13px;background:var(--mm-surface-2);border:1px solid var(--mm-rule);border-radius:5px;padding:1px 6px;color:var(--mm-ink)}
+
+.mm .mm-loadnote{font-size:14px;color:var(--mm-muted);padding:14px 0;border-bottom:1px solid var(--mm-rule)}
+.mm-progress{display:inline-block;width:120px;height:6px;border-radius:3px;background:var(--mm-rule);vertical-align:middle;margin-left:8px;overflow:hidden}
+.mm-progress i{display:block;height:100%;width:0;background:var(--mm-image)}
+.mm-progress[hidden]{display:none}
 
 /* Workspace */
 .mm-work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;margin-top:28px;align-items:start}
@@ -168,25 +164,12 @@ body:has(.mm) #space{opacity:.28}
 <section class="mm-intro" aria-labelledby="page-title">
   <div>
     <h1 id="page-title">Classify an image, then see what its caption changes</h1>
-    <p class="mm-lede">Upload a photo to detect seven object classes from the pixels alone. Add a caption to compare a text model and an image-and-text fusion model on the same picture.</p>
+    <p class="mm-lede">Upload a photo to detect seven object classes from the pixels alone. Add a caption to compare a text model and an image-and-text fusion model on the same picture. The models run in your browser, so your photo never leaves your device.</p>
   </div>
-  <p class="mm-status" id="api-status" role="status" data-state="idle"><span id="api-status-text">Not connected</span></p>
+  <p class="mm-status" id="model-status" role="status" data-state="checking"><span id="model-status-text">Loading models…</span><span class="mm-progress" id="load-progress" aria-hidden="true"><i></i></span></p>
 </section>
 
-<div class="mm-connect">
-  <label for="api-url">Model server</label>
-  <input id="api-url" class="mm-input" type="url" inputmode="url" spellcheck="false" placeholder="http://127.0.0.1:8000">
-  <button id="connect" class="mm-btn" type="button">Check connection</button>
-  <details class="mm-help">
-    <summary>Use a server on your own Mac instead</summary>
-    <ol>
-      <li>Open Terminal in the project folder and run <code>source .venv/bin/activate</code>.</li>
-      <li>Start the server with <code>python -m uvicorn src.api.main:app --port 8000</code>.</li>
-      <li>Enter <code>http://127.0.0.1:8000</code> above and choose Check connection.</li>
-      <li>If Chrome asks to allow access to devices on your local network, allow it. If it was blocked, open Site settings for this page and allow Local network access.</li>
-    </ol>
-  </details>
-</div>
+<p class="mm-loadnote" id="load-note">The three models (about 25 MB) download once, then your browser keeps them for later visits. Scores can differ from the Python models by a fraction of a percent, because browsers decode JPEG files slightly differently.</p>
 
 <div class="mm-work">
   <form class="mm-pane" id="predict-form" aria-labelledby="input-title">
@@ -283,8 +266,13 @@ body:has(.mm) #space{opacity:.28}
 </footer>
 </main>
 
-<script>
-(()=>{
+<script type="module">
+import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs";
+import { createClassifier, resizeRGB } from "./mm-infer.js";
+ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+ort.env.wasm.numThreads = 1;
+ort.env.logLevel = "error";
+
 const $=id=>document.getElementById(id);
 const CLASSES=["bicycle","bird","bus","cat","dog","horse","motorcycle"];
 const MODELS=[["image_only","image","Image"],["text_only","text","Text"],["multimodal","fusion","Fusion"]];
@@ -293,14 +281,11 @@ const ROBUSTNESS=[
   ["Class words removed",{image_only:.750,text_only:.524,multimodal:.728}],
   ["No caption",{image_only:.750,text_only:.047,multimodal:.735}]
 ];
-const apiInput=$("api-url"),statusEl=$("api-status"),statusText=$("api-status-text"),connectButton=$("connect"),
+const MODEL_DIR="./model/";
+const statusEl=$("model-status"),statusText=$("model-status-text"),bar=$("load-progress").firstElementChild,
       runButton=$("run-prediction"),message=$("message"),form=$("predict-form"),fileInput=$("image-file"),
       drop=$("drop"),preview=$("preview-image"),captionEl=$("caption");
-const HOSTED_API="https://nagaraju271-multimodal-classifier-api.hf.space";
-let apiBase="",previewUrl="";
-const saved=localStorage.getItem("multimodalInferenceApi")||"";
-const usable=u=>{try{const h=new URL(u).hostname;return !h.endsWith("trycloudflare.com")}catch(e){return false}};
-apiInput.value=window.MM_API_BASE||(usable(saved)?saved:HOSTED_API);
+let classifier=null,previewUrl="";
 
 const pct=v=>(v*100).toFixed(1)+"%";
 const title=c=>c.charAt(0).toUpperCase()+c.slice(1);
@@ -309,7 +294,6 @@ function mark(kind){return el("i","mm-mark "+kind)}
 function say(text,kind){message.textContent=text;message.dataset.kind=kind||""}
 function setStatus(text,state){statusText.textContent=text;statusEl.dataset.state=state||"idle"}
 
-/* Robustness bars, drawn from the data above */
 function drawRobustness(){
   const host=$("robustness");host.replaceChildren();
   for(const [name,scores] of ROBUSTNESS){
@@ -324,13 +308,12 @@ function drawRobustness(){
   }
 }
 
-/* The probability ruler */
 function drawRuler(results){
   const ruler=$("ruler");ruler.replaceChildren();
   const avail=MODELS.filter(([k])=>results&&results[k]);
   const scale=el("div","hdr scale");["0%","50%","100%"].forEach((t,i)=>{const s=el("span",i===1?"thr":null,t);s.style.left=(i*50)+"%";scale.append(s)});
   ruler.append(el("div","hdr",""),scale);
-  for(const [key,kind,label] of MODELS){const h=el("div","hdr",label);h.setAttribute("role","columnheader");ruler.append(h)}
+  for(const [,,label] of MODELS){const h=el("div","hdr",label);h.setAttribute("role","columnheader");ruler.append(h)}
   const score=(key,c)=>{const r=results&&results[key];if(!r)return null;const hit=(r.ranked_classes||[]).find(x=>x.class===c);return hit?Math.max(0,Math.min(1,Number(hit.probability)||0)):null};
   const order=results&&results.image_only?[...CLASSES].sort((a,b)=>score("image_only",b)-score("image_only",a)):CLASSES;
   for(const c of order){
@@ -342,7 +325,7 @@ function drawRuler(results){
       const m=mark(kind);m.style.left=(v*100)+"%";m.title=label+": "+pct(v);track.append(m);
     }
     ruler.append(name,track);
-    for(const [key,kind] of MODELS){
+    for(const [key] of MODELS){
       const v=score(key,c);
       ruler.append(el("div","val mm-num"+(v==null?" off-model":v>=.5?" on":""),v==null?"–":pct(v)));
     }
@@ -355,12 +338,8 @@ function drawVerdict(results){
   const v=$("verdict");v.replaceChildren();
   const img=results.image_only;const labels=labelsOf(img);
   const main=el("div","mm-verdict-main");
-  if(labels.length){main.textContent=labels.join(", ")}
-  else{const top=(img.ranked_classes||[])[0];main.append(el("span","empty","No class above 50%"));if(top){const p=el("p",null,"Closest: "+title(top.class)+" at "+pct(top.probability));v.append(main,p);return drawCompare(v,results)}}
-  v.append(main,el("p",null,"Image prediction, from the pixels only."));
-  drawCompare(v,results);
-}
-function drawCompare(v,results){
+  if(labels.length){main.textContent=labels.join(", ");v.append(main,el("p",null,"Image prediction, from the pixels only."))}
+  else{const top=(img.ranked_classes||[])[0];main.append(el("span","empty","No class above 50%"));v.append(main,el("p",null,top?"Closest: "+title(top.class)+" at "+pct(top.probability)+". The image may show none of the seven classes.":""))}
   if(!results.text_only&&!results.multimodal)return;
   const dl=el("dl");
   for(const [key,kind,label] of MODELS.slice(1)){
@@ -371,52 +350,41 @@ function drawCompare(v,results){
   v.append(dl);
 }
 
-async function request(path,options={}){
-  const host=new URL(apiBase||baseUrl()).hostname.toLowerCase();
-  const loop=["127.0.0.1","localhost","::1"].includes(host);
-  return fetch((apiBase||baseUrl())+path,{...options,mode:"cors",...(loop?{targetAddressSpace:"loopback"}:{})});
-}
-function baseUrl(){return apiInput.value.trim().replace(/\/+$/,"")}
-
-async function loadMetrics(){
-  try{
-    const r=await request("/api/metrics",{cache:"no-store"});if(!r.ok)return;
-    const data=await r.json();const models=data.report&&data.report.models;if(!models)return;
-    for(const [key] of MODELS){
-      const m=models[key];const row=document.querySelector('#metrics-body tr[data-model="'+key+'"]');
-      if(!m||!row)continue;const cells=row.querySelectorAll("td");
-      const vals=[m.macro_f1,m.micro_f1,m.mean_average_precision];
-      vals.forEach((x,i)=>{if(Number.isFinite(Number(x)))cells[i+1].textContent=Number(x).toFixed(3)});
-      if(Number.isFinite(Number(m.exact_match_accuracy)))cells[4].textContent=pct(Number(m.exact_match_accuracy));
-    }
-  }catch(e){/* keep the published figures */}
+/* Download with a progress bar; the browser caches the files for later visits. */
+async function fetchWithProgress(urls,onProgress){
+  const sizes={"encoder.onnx":16.1e6,"heads.bin":8.7e6,"heads.json":2e4,"vocab.json":6e4};
+  const total=urls.reduce((a,u)=>a+(sizes[u]||0),0);let done=0;
+  return Promise.all(urls.map(async u=>{
+    const r=await fetch(MODEL_DIR+u);if(!r.ok)throw new Error("Could not download "+u+" (HTTP "+r.status+").");
+    const reader=r.body.getReader();const chunks=[];let n=0;
+    for(;;){const {done:end,value}=await reader.read();if(end)break;chunks.push(value);n+=value.length;done+=value.length;onProgress(Math.min(done/total,1))}
+    const out=new Uint8Array(n);let o=0;for(const c of chunks){out.set(c,o);o+=c.length}
+    return out;
+  }));
 }
 
-async function connect(quiet){
-  apiBase="";runButton.disabled=true;
-  const base=baseUrl();
-  if(!base){setStatus("Server address needed","error");say("Enter the model server address, for example http://127.0.0.1:8000.","error");return false}
-  try{new URL(base)}catch(e){setStatus("Invalid address","error");say("That address is not a valid URL. It should look like http://127.0.0.1:8000.","error");return false}
-  setStatus("Checking…","checking");connectButton.disabled=true;
+async function loadModels(){
+  setStatus("Loading models…","checking");
   try{
-    const health=await request("/api/health",{cache:"no-store"});
-    if(!health.ok)throw new Error("The server answered with HTTP "+health.status+" to the health check.");
-    const r=await request("/api/models/status",{cache:"no-store"});
-    if(!r.ok)throw new Error("The server answered with HTTP "+r.status+" to the model check.");
-    const data=await r.json();
-    if(!data.ready){if(!quiet){setStatus("Models not ready","error");say(data.message||"The server is running, but the three models are not all loaded.","error")}return false}
-    apiBase=base;localStorage.setItem("multimodalInferenceApi",base);
-    setStatus("Connected, 3 models ready","online");
-    say(fileInput.files[0]?"Ready. Choose Classify image.":"Connected. Choose an image to classify.");
+    const [encoder,heads,manifest,vocab]=await fetchWithProgress(["encoder.onnx","heads.bin","heads.json","vocab.json"],f=>{bar.style.width=(f*100)+"%"});
+    const dec=new TextDecoder();
+    classifier=await createClassifier(ort,{encoder,heads:heads.buffer,manifest:JSON.parse(dec.decode(manifest)),vocab:JSON.parse(dec.decode(vocab))});
+    $("load-progress").hidden=true;
+    setStatus("Models ready, running in your browser","online");
     runButton.disabled=!fileInput.files[0];
-    loadMetrics();return true;
+    say(fileInput.files[0]?"Ready. Choose Classify image.":"Choose an image to classify.");
   }catch(error){
-    if(quiet)return false;
-    setStatus("Not connected","error");
-    const blocked=/Failed to fetch|NetworkError|Load failed/i.test(error.message);
-    say(blocked?"Could not reach "+base+". Check that the server is running, then allow local network access for this page in your browser's site settings.":error.message,"error");
-    return false;
-  }finally{connectButton.disabled=false}
+    setStatus("Models failed to load","error");
+    say(error.message+" Check your internet connection and reload the page.","error");
+  }
+}
+
+async function pixelsFrom(file){
+  const bitmap=await createImageBitmap(file,{colorSpaceConversion:"none"});
+  const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+  const data=ctx.getImageData(0,0,bitmap.width,bitmap.height).data;bitmap.close();
+  return resizeRGB(data,canvas.width,canvas.height,4);
 }
 
 function useFile(file){
@@ -426,66 +394,39 @@ function useFile(file){
   if(previewUrl)URL.revokeObjectURL(previewUrl);
   previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.alt="Selected image: "+file.name;preview.hidden=false;$("drop-empty").hidden=true;
   $("file-name").textContent=file.name+", "+(file.size/1024/1024).toFixed(2)+" MB";
-  runButton.disabled=!apiBase;
-  say(apiBase?"Ready. Choose Classify image.":"Image selected. Check the connection to the model server first.");
+  runButton.disabled=!classifier;
+  say(classifier?"Ready. Choose Classify image.":"Image selected. The models are still loading.");
 }
 fileInput.addEventListener("change",()=>useFile(fileInput.files[0]));
 ["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("is-over")}));
 ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("is-over")}));
 drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);fileInput.files=dt.files;useFile(f)});
 document.querySelectorAll(".mm-examples button").forEach(b=>b.addEventListener("click",()=>{captionEl.value=b.dataset.caption;captionEl.focus()}));
-let manual=false;
-connectButton.addEventListener("click",()=>{manual=true;connect(false)});
-
-/* Connect automatically. The hosted server sleeps when idle and takes up to a
-   minute or two to wake, so keep retrying it quietly for a while. */
-async function autoConnect(){
-  const first=apiInput.value.trim();
-  const candidates=[...new Set([first,HOSTED_API].filter(Boolean))];
-  for(let attempt=0;attempt<16;attempt++){
-    for(const base of candidates){
-      if(manual||apiBase)return;
-      apiInput.value=base;
-      if(attempt===0)setStatus("Connecting…","checking");
-      if(await connect(true))return;
-    }
-    if(attempt===0){setStatus("Waking the model server…","checking");say("The free hosted server sleeps when nobody uses it. It usually wakes within a minute or two.")}
-    await new Promise(r=>setTimeout(r,10000));
-  }
-  if(manual||apiBase)return;
-  apiInput.value=candidates[0];
-  await connect(false);
-}
-apiInput.addEventListener("change",()=>{manual=true;apiBase="";runButton.disabled=true;setStatus("Not connected","idle");say("Address changed. Check the connection again.")});
 
 form.addEventListener("submit",async e=>{
   e.preventDefault();
   const file=fileInput.files[0],caption=captionEl.value.trim();
   if(!file){say("Choose an image first.","error");return}
-  if(!apiBase&&!await connect())return;
-  const body=new FormData();body.append("file",file);body.append("caption",caption);
+  if(!classifier){say("The models are still loading.","error");return}
   runButton.disabled=true;runButton.textContent="Classifying…";
   say(caption?"Running the image, text and fusion models…":"Running the image model…");
   try{
-    const r=await request("/api/predict",{method:"POST",body});
-    const payload=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(payload.detail||"The server could not classify the image (HTTP "+r.status+").");
-    const results=payload.results||{};
-    if(!results.image_only)throw new Error("The server's answer has no image prediction. Check that the API is up to date.");
+    const started=performance.now();
+    const payload=await classifier.classify(await pixelsFrom(file),caption);
+    const results=payload.results;
     $("results").dataset.state="done";
     drawVerdict(results);drawRuler(results);
     $("ruler-note").textContent=caption
       ?"Rows are sorted by the image score. The image model ignored the caption; the text and fusion models used it."
       :"Rows are sorted by the image score. Add a caption to compare the text and fusion models.";
-    say(caption?"Done. Compare where the three markers sit on each row.":"Done.");
-  }catch(error){say(error.message,"error")}
-  finally{runButton.disabled=!apiBase;runButton.textContent="Classify image"}
+    say("Done in "+Math.round(performance.now()-started)+" ms, on this device.");
+  }catch(error){say("Could not classify this image: "+error.message,"error")}
+  finally{runButton.disabled=!classifier;runButton.textContent="Classify image"}
 });
 
 drawRobustness();drawRuler(null);
-say("Connecting to the model server…");
-autoConnect();
-})();
+say("Loading the models. You can choose an image meanwhile.");
+loadModels();
 </script>
 <script src="../../../js/app.js?v=20261119-1"></script>
 </body>

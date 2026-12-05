@@ -1,0 +1,259 @@
+{
+ "classes": [
+  "bicycle",
+  "bird",
+  "bus",
+  "cat",
+  "dog",
+  "horse",
+  "motorcycle"
+ ],
+ "sequence_length": 60,
+ "fusion_layers": [
+  "fusion_dense_1",
+  "fusion_dense_2",
+  "fusion_dense_3"
+ ],
+ "tensors": {
+  "image.image_projection.kernel": {
+   "shape": [
+    1280,
+    256
+   ],
+   "offset": 0
+  },
+  "image.image_projection.bias": {
+   "shape": [
+    256
+   ],
+   "offset": 1310720
+  },
+  "image.class_logits.kernel": {
+   "shape": [
+    256,
+    7
+   ],
+   "offset": 1311744
+  },
+  "image.class_logits.bias": {
+   "shape": [
+    7
+   ],
+   "offset": 1318912
+  },
+  "text.embedding": {
+   "shape": [
+    4663,
+    128
+   ],
+   "offset": 1318940
+  },
+  "text.gru_forward.kernel": {
+   "shape": [
+    128,
+    192
+   ],
+   "offset": 3706396
+  },
+  "text.gru_forward.recurrent": {
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 3804700
+  },
+  "text.gru_forward.bias": {
+   "shape": [
+    2,
+    192
+   ],
+   "offset": 3853852
+  },
+  "text.gru_backward.kernel": {
+   "shape": [
+    128,
+    192
+   ],
+   "offset": 3855388
+  },
+  "text.gru_backward.recurrent": {
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 3953692
+  },
+  "text.gru_backward.bias": {
+   "shape": [
+    2,
+    192
+   ],
+   "offset": 4002844
+  },
+  "text.text_projection.kernel": {
+   "shape": [
+    128,
+    128
+   ],
+   "offset": 4004380
+  },
+  "text.text_projection.bias": {
+   "shape": [
+    128
+   ],
+   "offset": 4069916
+  },
+  "text.class_logits.kernel": {
+   "shape": [
+    128,
+    7
+   ],
+   "offset": 4070428
+  },
+  "text.class_logits.bias": {
+   "shape": [
+    7
+   ],
+   "offset": 4074012
+  },
+  "fusion.embedding": {
+   "shape": [
+    4663,
+    128
+   ],
+   "offset": 4074040
+  },
+  "fusion.gru_forward.kernel": {
+   "shape": [
+    128,
+    192
+   ],
+   "offset": 6461496
+  },
+  "fusion.gru_forward.recurrent": {
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 6559800
+  },
+  "fusion.gru_forward.bias": {
+   "shape": [
+    2,
+    192
+   ],
+   "offset": 6608952
+  },
+  "fusion.gru_backward.kernel": {
+   "shape": [
+    128,
+    192
+   ],
+   "offset": 6610488
+  },
+  "fusion.gru_backward.recurrent": {
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 6708792
+  },
+  "fusion.gru_backward.bias": {
+   "shape": [
+    2,
+    192
+   ],
+   "offset": 6757944
+  },
+  "fusion.text_projection.kernel": {
+   "shape": [
+    128,
+    128
+   ],
+   "offset": 6759480
+  },
+  "fusion.text_projection.bias": {
+   "shape": [
+    128
+   ],
+   "offset": 6825016
+  },
+  "fusion.image_projection.kernel": {
+   "shape": [
+    1280,
+    256
+   ],
+   "offset": 6825528
+  },
+  "fusion.image_projection.bias": {
+   "shape": [
+    256
+   ],
+   "offset": 8136248
+  },
+  "fusion.fusion_dense_1.kernel": {
+   "shape": [
+    384,
+    256
+   ],
+   "offset": 8137272
+  },
+  "fusion.fusion_dense_1.bias": {
+   "shape": [
+    256
+   ],
+   "offset": 8530488
+  },
+  "fusion.fusion_dense_2.kernel": {
+   "shape": [
+    256,
+    128
+   ],
+   "offset": 8531512
+  },
+  "fusion.fusion_dense_2.bias": {
+   "shape": [
+    128
+   ],
+   "offset": 8662584
+  },
+  "fusion.fusion_dense_3.kernel": {
+   "shape": [
+    128,
+    64
+   ],
+   "offset": 8663096
+  },
+  "fusion.fusion_dense_3.bias": {
+   "shape": [
+    64
+   ],
+   "offset": 8695864
+  },
+  "fusion.batchnorm.scale": {
+   "shape": [
+    256
+   ],
+   "offset": 8696120
+  },
+  "fusion.batchnorm.shift": {
+   "shape": [
+    256
+   ],
+   "offset": 8697144
+  },
+  "fusion.class_logits.kernel": {
+   "shape": [
+    64,
+    7
+   ],
+   "offset": 8698168
+  },
+  "fusion.class_logits.bias": {
+   "shape": [
+    7
+   ],
+   "offset": 8699960
+  }
+ }
+}
