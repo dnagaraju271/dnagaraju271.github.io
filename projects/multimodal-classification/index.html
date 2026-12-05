@@ -78,11 +78,11 @@
 <div class="box">
 <h3>Project Snapshot</h3>
 <div class="snapshot">
-<div><span class="miniLabel">STATUS</span><strong>Trained research prototype</strong></div>
-<div><span class="miniLabel">TASK</span><strong>Six-class multi-label classification</strong></div>
+<div><span class="miniLabel">STATUS</span><strong>Trained, evaluated and live</strong></div>
+<div><span class="miniLabel">TASK</span><strong>Seven-class multi-label classification</strong></div>
 <div><span class="miniLabel">DATASET</span><strong>MS COCO 2017 paired images + captions</strong></div>
 </div>
-<div class="mm-callout"><span class="mm-live-status">LOCAL INFERENCE VERIFIED</span><p style="margin-bottom:0">The FastAPI backend and browser interface have been run locally with all three trained model artifacts. A public hosted inference endpoint has not been deployed.</p></div>
+<div class="mm-callout"><span class="mm-live-status">RUNS IN YOUR BROWSER</span><p style="margin-bottom:0">The three trained models run directly in the browser with ONNX Runtime Web, so the live demo needs no server and photos never leave the visitor's device. Browser outputs match the Python models to within 0.000002.</p></div>
 </div>
 
 <div class="box mm-overview-box">
@@ -90,12 +90,11 @@
 <div class="mm-overview-live">
 <div class="mm-overview-icon" aria-hidden="true">◎</div>
 <strong>Multimodal inference dashboard</strong>
-<span class="mm-overview-ready">DEMO INTERFACE READY</span>
-<p>Test one image-caption pair and compare predictions from the image-only CNN, text-only BiLSTM and multimodal fusion model.</p>
-<div class="mm-overview-api" role="status"><span class="mm-overview-dot"></span><span id="mm-overview-api-state">API NOT CONNECTED</span></div>
-<div class="mm-overview-models"><span>Image CNN</span><span>Text BiLSTM</span><span>Fusion model</span></div>
-<a class="btn primary mm-overview-link" href="live/">Open Live Dashboard ↓</a>
-<p class="mm-overview-help">For this student demo, start the FastAPI service on your Mac. Your Mac's localhost is accessible only from your own device, not from other portfolio visitors.</p>
+<span class="mm-overview-ready">READY, NO SETUP NEEDED</span>
+<p>Upload a photo, optionally add a caption, and compare the image-only CNN, the text-only BiGRU and the fusion model on the same picture.</p>
+<div class="mm-overview-models"><span>Image CNN</span><span>Text BiGRU</span><span>Fusion model</span></div>
+<a class="btn primary mm-overview-link" href="live/">Open the live demo</a>
+<p class="mm-overview-help">The models (about 25 MB) download once, then run on your device.</p>
 </div>
 </div>
 
@@ -104,8 +103,8 @@
 <p>Compare three model branches on the same paired image-caption examples and investigate whether feature-level fusion improves classification performance:</p>
 <div class="cards" style="margin-top:12px">
 <div class="card"><h3>Image-only CNN</h3><p>Learn visual representations from the image with an ImageNet-pretrained EfficientNetB0 backbone.</p></div>
-<div class="card"><h3>Text-only BiLSTM</h3><p>Encode the associated caption with trainable word embeddings and a Bidirectional LSTM.</p></div>
-<div class="card"><h3>Multimodal Fusion</h3><p>Concatenate image and caption feature vectors, then classify with dense layers and dropout.</p></div>
+<div class="card"><h3>Text-only BiGRU</h3><p>Encode the caption with Word2Vec embeddings, trained on the training captions, and a bidirectional GRU.</p></div>
+<div class="card"><h3>Multimodal Fusion</h3><p>Concatenate image and caption features, then classify with three dense layers. Each branch is trained first, then the fusion head.</p></div>
 </div>
 </div>
 
@@ -115,24 +114,24 @@
 <div class="mm-stage">
 <div><strong>Image input</strong><small>RGB · 224 × 224</small><strong>EfficientNetB0</strong><small>Image features</small></div>
 <span class="mm-arrow">→</span>
-<div><strong>Feature fusion</strong><small>Concatenation</small><strong>Dense + Dropout</strong><small>Classification head</small></div>
+<div><strong>Feature fusion</strong><small>Concatenation</small><strong>3 dense layers</strong><small>Classification head</small></div>
 <span class="mm-arrow">←</span>
-<div><strong>Caption input</strong><small>TextVectorization</small><strong>Embedding + BiLSTM</strong><small>Caption features</small></div>
+<div><strong>Caption input</strong><small>TextVectorization</small><strong>Word2Vec + BiGRU</strong><small>Caption features</small></div>
 </div>
 <div class="mm-code" style="margin-top:16px">IMAGE BRANCH                         TEXT BRANCH
 RGB image (224 × 224)                Associated COCO captions
        ↓                                      ↓
 EfficientNetB0                       TextVectorization
 (pretrained, frozen → fine-tune)             ↓
-       ↓                               Word Embedding
+       ↓                               Word2Vec embedding
 Image feature vector                         ↓
-       └──────────────┐                Bidirectional LSTM
+       └──────────────┐                Bidirectional GRU 
                       ↓                       ↓
                  Concatenate  ←──────── Text feature vector
                       ↓
-              Dense + BatchNorm
+          Dense 256 + BatchNorm
                       ↓
-                  Dropout
+        Dense 128, Dense 64 + Dropout
                       ↓
               Seven sigmoid outputs
                       ↓
@@ -147,81 +146,87 @@ Image feature vector                         ↓
 <div><span class="miniLabel">TOTAL</span><strong>3,750 paired images</strong></div>
 </div>
 <p>The subset was prepared from MS COCO 2017 instance annotations and captions. Ground-truth labels are derived from object categories in the annotations; captions are model inputs, not the source of the labels. All captions for an image are joined into one text input and each image appears once in the manifest.</p>
-<p>The task is multi-label: an image can contain more than one target category. The seven configured categories are bicycle, bird, bus, cat, dog, horse and motorcycle. The updated sampler selects equal quotas of single-category images for each class and a separate multi-label stratum. For the 3,000/750 subset sizes, it targets 372/93 single-category images per class and 396/99 multi-label images. The seven-class manifest and models are pending regeneration and retraining.</p>
-<div class="mm-note">Split safeguard: official COCO train2017 and val2017 image IDs are kept separate. Text vocabulary is fitted on training captions only. Cross-validation and hyperparameter search are planned on train2017 only; the official validation partition is reserved for final reporting.</div>
+<p>The task is multi-label: an image can contain more than one target category. The seven configured categories are bicycle, bird, bus, cat, dog, horse and motorcycle. The updated sampler selects equal quotas of single-category images for each class and a separate multi-label stratum. For the 3,000/750 subset sizes, it targets 372/93 single-category images per class and 396/99 multi-label images.</p>
+<div class="mm-note">Split safeguard: official COCO train2017 and val2017 image IDs are kept separate. Text vocabulary is fitted on training captions only. Cross-validation and hyperparameter search ran on train2017 only; the official validation partition was used once, for the final results.</div>
 </div>
 
 <div class="box" id="results">
-<h3>Archived Six-Class Baseline Results</h3>
-<p>These results belong to the original six-class model (bicycle, bird, bus, cat, dog and horse), evaluated on 750 official validation images at a sigmoid threshold of 0.50. They are historical baseline results and do not represent the new seven-class model, which is still being regenerated and retrained.</p>
+<h3>Results on 750 Held-Out Images</h3>
+<p>Final seven-class models, evaluated once on 750 official COCO val2017 images after all model selection was done on train2017. Sigmoid threshold 0.50.</p>
 <div class="mm-stats">
-<div class="mm-stat"><span>BEST MACRO F1 · FUSION</span><b>0.7593</b><span>Multimodal model</span></div>
-<div class="mm-stat"><span>BEST mAP · FUSION</span><b>0.9036</b><span>Mean average precision</span></div>
-<div class="mm-stat"><span>EXACT MATCH · TEXT / FUSION</span><b>0.5067</b><span>Same exact-match accuracy</span></div>
+<div class="mm-stat"><span>MACRO F1 · FUSION</span><b>0.858</b><span>Text only 0.856, image only 0.750</span></div>
+<div class="mm-stat"><span>mAP · FUSION</span><b>0.931</b><span>Mean average precision</span></div>
+<div class="mm-stat"><span>WITHOUT CLASS WORDS</span><b>0.728</b><span>Fusion macro F1; text drops to 0.524</span></div>
 </div>
 <table class="mm-results">
 <thead><tr><th>Model</th><th>Macro F1</th><th>Micro F1</th><th>mAP</th><th>Exact match</th></tr></thead>
 <tbody>
-<tr><td>Image-only CNN</td><td>0.7043</td><td>0.6972</td><td>0.8536</td><td>0.4000</td></tr>
-<tr><td>Text-only BiLSTM</td><td>0.7551</td><td>0.7471</td><td>0.8402</td><td>0.5067</td></tr>
-<tr class="best"><td>Multimodal fusion</td><td><strong>0.7593</strong></td><td><strong>0.7498</strong></td><td><strong>0.9036</strong></td><td>0.5067</td></tr>
+<tr><td>Image-only CNN (EfficientNetB0)</td><td>0.750</td><td>0.742</td><td>0.854</td><td>0.559</td></tr>
+<tr><td>Text-only BiGRU (Word2Vec)</td><td>0.856</td><td>0.843</td><td>0.929</td><td>0.743</td></tr>
+<tr class="best"><td>Multimodal fusion (two-stage)</td><td><strong>0.858</strong></td><td><strong>0.845</strong></td><td><strong>0.931</strong></td><td><strong>0.745</strong></td></tr>
 </tbody>
 </table>
+<p style="margin-top:18px">Macro F1 when the captions change but the trained models stay the same:</p>
 <div class="mm-bars">
-<div class="mm-bar-row"><span>Image CNN</span><div class="mm-track"><div class="mm-fill" style="width:70.43%"></div></div><strong>0.704</strong></div>
-<div class="mm-bar-row"><span>Text BiLSTM</span><div class="mm-track"><div class="mm-fill" style="width:75.51%"></div></div><strong>0.755</strong></div>
-<div class="mm-bar-row"><span>Fusion</span><div class="mm-track"><div class="mm-fill" style="width:75.93%"></div></div><strong>0.759</strong></div>
+<div class="mm-bar-row"><span>Original captions: text</span><div class="mm-track"><div class="mm-fill" style="width:85.6%"></div></div><strong>0.856</strong></div>
+<div class="mm-bar-row"><span>Original captions: fusion</span><div class="mm-track"><div class="mm-fill" style="width:85.8%"></div></div><strong>0.858</strong></div>
+<div class="mm-bar-row"><span>Class words removed: text</span><div class="mm-track"><div class="mm-fill" style="width:52.4%"></div></div><strong>0.524</strong></div>
+<div class="mm-bar-row"><span>Class words removed: fusion</span><div class="mm-track"><div class="mm-fill" style="width:72.8%"></div></div><strong>0.728</strong></div>
+<div class="mm-bar-row"><span>No caption: text</span><div class="mm-track"><div class="mm-fill" style="width:4.7%"></div></div><strong>0.047</strong></div>
+<div class="mm-bar-row"><span>No caption: fusion</span><div class="mm-track"><div class="mm-fill" style="width:73.5%"></div></div><strong>0.735</strong></div>
+<div class="mm-bar-row"><span>Image only (any caption)</span><div class="mm-track"><div class="mm-fill" style="width:75.0%"></div></div><strong>0.750</strong></div>
 </div>
-<div class="mm-callout"><strong>Interpretation</strong><p style="margin-bottom:0">Fusion produced the highest macro F1 and mAP in this run. Its macro-F1 gain over the text-only model is small (+0.0042), and exact-match accuracy is unchanged. The clearest improvement is mAP (+0.0634 over text-only), suggesting better ranking of relevant labels. These findings apply only to the archived six-class baseline. The new seven-class model requires its own evaluation; cross-validation and repeated runs are still needed before claiming a robust general improvement.</p></div>
-<p class="mm-note">These are actual initial-run results from the selected 3,750-image subset, not cross-validation averages. The class-balanced selection process and caption content may influence performance.</p>
+<div class="mm-callout"><strong>Interpretation</strong><p style="margin-bottom:0">With complete captions, fusion and text are statistically tied: the 95% bootstrap interval for their macro-F1 difference is −0.010 to +0.014, because COCO captions usually name the object. Fusion's real gain is robustness: when captions lose their class words or disappear, it falls back on the image while the text model collapses. How fusion is trained mattered most: trained end to end it overfits through the image branch (0.757 in cross-validation), and pretraining each branch first raises it to 0.858.</p></div>
+<p class="mm-note">An earlier six-class version without the motorcycle class reached 0.759 macro F1 for fusion. It used a different class set and is not directly comparable. Full method and analysis: <a style="color:var(--cyan)" href="https://github.com/dnagaraju271/multimodal-image-text-classification/blob/main/docs/Multimodal_Classification_Report.pdf" target="_blank" rel="noopener">project report (PDF)</a>.</p>
 </div>
 
 <div class="box">
 <h3>Technologies</h3>
-<span class="tag">Python 3.12</span><span class="tag">TensorFlow 2.21</span><span class="tag">Keras</span><span class="tag">EfficientNetB0</span><span class="tag">BiLSTM</span><span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">Scikit-learn</span><span class="tag">MS COCO 2017</span><span class="tag">FastAPI</span><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">GitHub</span>
+<span class="tag">Python 3.12</span><span class="tag">TensorFlow 2.21</span><span class="tag">Keras</span><span class="tag">EfficientNetB0</span><span class="tag">BiGRU</span><span class="tag">Word2Vec (gensim)</span><span class="tag">ONNX Runtime Web</span><span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">Scikit-learn</span><span class="tag">MS COCO 2017</span><span class="tag">FastAPI</span><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">GitHub</span>
 </div>
 
 <div class="box">
 <h3>Engineering Pipeline</h3>
 <div class="code">COCO 2017 annotations + captions
           ↓
-Select six target classes and paired images
+Select seven target classes and paired images
           ↓
 Image-level train / held-out validation split
           ↓
  ┌────────────────┬────────────────┐
  │                │                │
-Image-only CNN  Text-only BiLSTM  Image + Text Fusion
+Image-only CNN  Text-only BiGRU   Image + Text Fusion
  │                │                │
  └────────────────┴────────────────┘
           ↓
 Weighted binary cross-entropy + Adam
           ↓
-Validation metrics and per-class analysis
+5-fold cross-validation and random search on train2017
           ↓
-FastAPI inference backend
+Two-stage fusion training
           ↓
-Browser-based comparison interface</div>
+Held-out evaluation, bootstrap intervals, caption robustness
+          ↓
+FastAPI backend and in-browser ONNX demo</div>
 </div>
 
 <div class="box" id="local-demo">
 <h3>Live Multimodal Dashboard</h3>
-<p>The interactive inference interface opens on its own dashboard page. Upload an image, enter its associated caption, and compare the three trained models without crowding this project overview.</p>
+<p>The interactive demo opens on its own page. Upload a photo, optionally add a caption, and compare the three trained models. In this example the caption is deliberately wrong: the image model still finds the horse and the bus, while the text model is fooled into "motorcycle".</p>
 <div class="mm-gallery">
-<figure><img src="images/demo-input.png" alt="Multimodal dashboard image upload and caption input" loading="lazy"><figcaption>Image upload and associated caption</figcaption></figure>
-<figure><img src="images/demo-predictions.png" alt="Image CNN, text BiLSTM and multimodal fusion predictions" loading="lazy"><figcaption>Three-model prediction comparison</figcaption></figure>
+<figure style="grid-column:1/-1"><img src="images/live-demo.png" style="aspect-ratio:auto;object-fit:contain" alt="Live demo: a photo of horses and a bus with a misleading motorcycle caption, and the class scores from the image, text and fusion models" loading="lazy"><figcaption>The image model finds the horse and the bus; the misleading caption fools the text model into "motorcycle".</figcaption></figure>
 </div>
 <div class="mm-callout">
-<span class="mm-live-status">SEPARATE INTERACTIVE DASHBOARD</span>
-<p style="margin-bottom:12px">For the local college demonstration, start the FastAPI service on your Mac. The dashboard connects to <code>http://127.0.0.1:8000</code> and displays real model outputs when all artifacts are ready.</p>
-<a class="btn primary" href="live/">Open Live Dashboard →</a>
+<span class="mm-live-status">RUNS IN YOUR BROWSER</span>
+<p style="margin-bottom:12px">No server or setup is needed: the page downloads the models once (about 25 MB) and classifies photos on your device. The same models are also served by the FastAPI backend in the repository.</p>
+<a class="btn primary" href="live/">Open the live demo</a>
 </div>
 </div>
 
 <div class="box">
-<h3>Current Implementation &amp; Next Work</h3>
-<p>Implemented: paired dataset preparation, three model branches, weighted multi-label training, held-out evaluation, prediction API and browser interface.</p>
-<p>Next: complete image-ID-level K-fold cross-validation, run the bounded hyperparameter search, inspect per-class errors and caption dependence, document repeatability, then update this page with the final experiment results.</p>
+<h3>Project Status</h3>
+<p>Complete: dataset preparation, model selection by 5-fold cross-validation, random search of the fusion head, two-stage fusion training, held-out evaluation with bootstrap intervals, a caption-robustness study, a FastAPI backend and an in-browser demo.</p>
+<p>Possible extensions: per-class decision thresholds, contextual embeddings such as BERT, and cross-modal attention instead of concatenation.</p>
 </div>
 </div>
 </main>

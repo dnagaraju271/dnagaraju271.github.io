@@ -1,11 +1,9 @@
 # Multi-Modal Image & Text Classification
 
-Portfolio case study for the ISEP deep-learning project.
+Portfolio case study for the ISEP IG.3510 deep-learning project.
 
-- **Research:** compare image-only EfficientNetB0, caption-only BiLSTM and CNN+BiLSTM fusion for six-class multi-label classification.
-- **Dataset:** selected MS COCO 2017 subset with 3,000 official train images and 750 official validation images.
-- **Initial validation:** fusion macro F1 0.7593 and mAP 0.9036; text-only macro F1 0.7551; image-only macro F1 0.7043.
-- **Demo:** FastAPI inference backend and browser interface, currently run locally with the trained model artifacts.
-- **Source:** https://github.com/dnagaraju271/multimodal-image-text-classification
-
-The results are an initial run, not cross-validation averages. The selected subset favours class coverage; see the project page for methodology and interpretation.
+- **Research:** compares an image-only EfficientNetB0, a caption-only BiGRU on Word2Vec embeddings, and their two-stage fusion for seven-class multi-label classification (bicycle, bird, bus, cat, dog, horse, motorcycle).
+- **Dataset:** MS COCO 2017 subset with 3,000 official train images and 750 official validation images.
+- **Results on the 750 held-out images:** fusion macro F1 0.858 and mAP 0.931; text-only 0.856; image-only 0.750. With class words removed from the captions, fusion keeps 0.728 while text-only drops to 0.524.
+- **Demo:** `live/` runs the trained models in the browser with ONNX Runtime Web, with no server. The model files are in `live/model/`.
+- **Source and report:** https://github.com/dnagaraju271/multimodal-image-text-classification
