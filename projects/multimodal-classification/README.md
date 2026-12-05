@@ -1,6 +1,6 @@
 # Multi-Modal Image & Text Classification
 
-Portfolio case study for the ISEP IG.3510 deep-learning project.
+Seven-class, multi-label object classification from photos and their captions.
 
 - **Research:** compares an image-only EfficientNetB0, a caption-only BiGRU on Word2Vec embeddings, and their two-stage fusion for seven-class multi-label classification (bicycle, bird, bus, cat, dog, horse, motorcycle).
 - **Dataset:** MS COCO 2017 subset with 3,000 official train images and 750 official validation images.
