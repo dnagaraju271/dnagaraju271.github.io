@@ -3,422 +3,462 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Multimodal Classification • Live Dashboard | Nagaraju Dharavath</title>
+<title>Multimodal Classification: Live Demo | Nagaraju Dharavath</title>
+<meta name="description" content="Live demo of a seven-class image and caption classifier: EfficientNetB0, a bidirectional GRU on Word2Vec embeddings, and their two-stage fusion.">
 <link rel="stylesheet" href="../../../css/style.css?v=20261007-7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-.dashboardPage{max-width:1180px;margin:0 auto;padding:38px 24px 80px}
-.dashTop{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
-.dashTitle{font-size:clamp(32px,4.3vw,52px);line-height:1.04;letter-spacing:-.035em;margin:8px 0}
-.dashSub{color:var(--muted);max-width:760px;line-height:1.7}
-.dashStatus{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,93,108,.28);background:rgba(255,93,108,.07);color:#ff8790;white-space:nowrap;font:11px ui-monospace,monospace}
-.dashStatus.online{border-color:rgba(105,255,189,.28);background:rgba(105,255,189,.07);color:#69ffbd}
-.dashDot{width:8px;height:8px;border-radius:50%;background:#ff5d6c;box-shadow:0 0 12px rgba(255,93,108,.6)}
-.dashStatus.online .dashDot{background:#69ffbd}
-.dashControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:20px 0 10px}
-.dashInput{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#050b14;color:var(--text);outline:none}
-.dashInput:focus,.captionInput:focus{border-color:rgba(57,216,255,.55)}
-.dashNote{color:var(--muted);font-size:12px;line-height:1.65;margin:0 0 18px}
-.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
-.metric{border:1px solid var(--line);border-radius:16px;padding:17px;background:linear-gradient(145deg,rgba(10,20,35,.78),rgba(7,14,26,.62))}
-.metric span{display:block;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
-.metric strong{display:block;color:var(--cyan);font-size:20px;margin-top:6px}
-.workspace{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card2{min-width:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(145deg,rgba(10,20,35,.78),rgba(7,14,26,.64));box-shadow:inset 0 1px 0 rgba(255,255,255,.02),0 16px 50px rgba(0,0,0,.16)}
-.title2{padding:14px 17px;border-bottom:1px solid var(--line);font:11px ui-monospace,monospace;letter-spacing:.1em;color:#bfd0da}
-.panel{padding:18px}
-.label{display:block;color:var(--cyan);font:10px ui-monospace,monospace;letter-spacing:.12em;margin-bottom:8px}
-.uploadBox{display:flex;align-items:center;justify-content:center;min-height:190px;border:1px dashed rgba(120,190,255,.35);border-radius:14px;background:radial-gradient(circle,rgba(30,170,255,.09),transparent 60%),#03070e;text-align:center;padding:18px;cursor:pointer;overflow:hidden}
-.uploadBox input{position:absolute;width:1px;height:1px;opacity:0}
-.uploadBox strong{color:#eaf5ff}
-.uploadBox small{display:block;color:var(--muted);margin-top:7px}
-.uploadBox img{display:block;max-width:100%;max-height:310px;object-fit:contain;border-radius:10px}
-.captionInput{display:block;width:100%;min-height:118px;resize:vertical;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#050b14;color:var(--text);font-family:inherit;font-size:14px;line-height:1.6;outline:none}
-.primaryBtn{border:0;border-radius:12px;background:linear-gradient(90deg,#26c6d9,#7ce0c3);color:#06140f;font-family:inherit;font-size:13px;font-weight:700;padding:13px 18px;cursor:pointer}
-.primaryBtn:disabled{opacity:.5;cursor:not-allowed}
-.message{min-height:22px;color:var(--muted);font-size:12px;line-height:1.6;margin:11px 0 0}
-.preview{min-height:365px;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle,rgba(57,216,255,.08),transparent 38%),#03070e}
-.preview img{max-width:100%;max-height:480px;object-fit:contain;border-radius:12px}
-.previewEmpty{max-width:330px;color:var(--muted);font-size:13px;line-height:1.7}
-.previewEmpty .cameraIcon{font-size:56px;color:var(--cyan);opacity:.75}
-.resultsSection{margin-top:18px}
-.resultsHead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:26px 0 13px}
-.resultsHead h2{font-size:22px;margin:0}
-.resultsHead p{color:var(--muted);font-size:12px;margin:5px 0 0}
-.resultsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.primaryResult{max-width:760px}.primaryClass{font-size:clamp(24px,3vw,36px);font-weight:800;letter-spacing:-.03em;color:#7ce0c3;margin:2px 0 5px}.primaryScore{color:var(--muted);font-size:13px;margin:0 0 12px}.scoreDetails{margin-top:13px;border-top:1px solid rgba(120,190,255,.14);padding-top:10px}.scoreDetails summary{cursor:pointer;color:#b9d1df;font-size:12px}
-.resultCard{min-width:0;border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(145deg,rgba(10,20,35,.78),rgba(7,14,26,.64))}
-.resultCard h3{font-size:16px;margin:0 0 9px;color:#eaf5ff}
-.predicted{min-height:35px;color:#7ce0c3;font-size:12px;line-height:1.5;margin:0 0 12px}
-.scoreRow{display:grid;grid-template-columns:58px minmax(24px,1fr) 45px;align-items:center;gap:8px;margin:10px 0;font-size:11px}
-.scoreTrack{height:8px;background:#26384a;border-radius:99px;overflow:hidden}
-.scoreFill{height:100%;background:linear-gradient(90deg,#7ce0c3,#9bbcff);border-radius:99px}
-.scoreValue{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.notePanel{margin-top:18px;padding:15px 17px;border:1px solid rgba(57,216,255,.16);border-radius:14px;background:rgba(14,44,62,.18);color:var(--muted);font-size:12px;line-height:1.7}
-.datasetPanel{margin-top:18px}
-.datasetGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.datasetMetric{padding:15px;background:#0d151f;border:1px solid var(--line);border-radius:12px}
-.datasetMetric span{display:block;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
-.datasetMetric strong{display:block;color:var(--mint);font-size:24px;margin-top:6px}
-.classPills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
-.classPills span{padding:6px 10px;border:1px solid rgba(120,190,255,.17);border-radius:99px;background:rgba(255,255,255,.025);color:#b9d1df;font-size:11px}
-.validationTitle{margin:22px 0 10px;font-size:16px;color:#eaf5ff}
-.validationGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.validationCard{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d151f}
-.validationCard h4{font-size:13px;margin:0 0 11px;color:#eaf5ff}
-.validationMetric{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(120,190,255,.1);font-size:11px}
-.validationMetric:last-child{border-bottom:0}
-.validationMetric span{color:var(--muted)}
-.validationMetric strong{color:var(--mint);font-variant-numeric:tabular-nums}
-.metricsMessage{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
-@media(max-width:900px){.datasetGrid{grid-template-columns:repeat(2,1fr)}.validationGrid{grid-template-columns:1fr}}
-@media(max-width:600px){.datasetGrid{grid-template-columns:1fr 1fr}}
-.foot{text-align:center;color:var(--muted);font-size:11px;padding:22px 0}
-@media(max-width:900px){.workspace{grid-template-columns:1fr}.resultsGrid{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.dashboardPage{padding:30px 17px 60px}.dashTop{flex-direction:column}.dashStatus{align-self:flex-start}.dashControls{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.resultsGrid{grid-template-columns:1fr}.resultsHead{align-items:flex-start;flex-direction:column}.preview{min-height:260px}}
+/* Live demo page. Scoped under .mm so the site-wide stylesheet keeps working. */
+.mm{
+  --mm-bg:#030914; --mm-surface:#07111f; --mm-surface-2:#0b1828; --mm-rule:#1a2a40; --mm-rule-strong:#2a3d57;
+  --mm-ink:#e9f1f9; --mm-muted:#93a7bc; --mm-faint:#61768c;
+  --mm-image:#20d9ff; --mm-text:#f2b84b; --mm-fusion:#ab9cff; --mm-ok:#5fd39a; --mm-warn:#ff8a8f;
+  --mm-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mm-cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  font-family:var(--mm-sans); color:var(--mm-ink); font-size:16px; line-height:1.55;
+  max-width:1180px; margin:0 auto; padding:32px 24px 72px; position:relative;
+}
+body:has(.mm) #space{opacity:.28}
+.mm *{box-sizing:border-box}
+.mm a{color:var(--mm-image)}
+.mm :focus-visible{outline:2px solid var(--mm-image);outline-offset:2px;border-radius:6px}
+.mm-back{display:inline-block;color:var(--mm-muted)!important;text-decoration:none;font-size:14px;margin-bottom:28px}
+.mm-back:hover{color:var(--mm-ink)!important}
+.mm h1,.mm h2,.mm h3{font-family:var(--mm-cond);font-weight:600;letter-spacing:-.01em;margin:0;color:var(--mm-ink)}
+.mm h1{font-size:clamp(30px,4vw,44px);line-height:1.1;max-width:22ch}
+.mm h2{font-size:24px;line-height:1.2}
+.mm h3{font-size:17px;line-height:1.3}
+.mm p{margin:0}
+.mm .mm-lede{color:var(--mm-muted);max-width:64ch;margin-top:14px;font-size:17px}
+.mm-num{font-variant-numeric:tabular-nums}
+
+/* Intro + connection */
+.mm-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-bottom:28px;border-bottom:1px solid var(--mm-rule)}
+.mm-status{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--mm-muted);white-space:nowrap}
+.mm-status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mm-faint)}
+.mm-status[data-state="online"]{color:var(--mm-ok)}.mm-status[data-state="online"]::before{background:var(--mm-ok)}
+.mm-status[data-state="error"]{color:var(--mm-warn)}.mm-status[data-state="error"]::before{background:var(--mm-warn)}
+.mm-status[data-state="checking"]::before{background:var(--mm-text)}
+.mm-connect{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--mm-rule)}
+.mm-connect label{font-size:14px;color:var(--mm-muted)}
+.mm-input{min-width:0;flex:1 1 260px;max-width:380px;padding:10px 12px;border:1px solid var(--mm-rule-strong);border-radius:8px;background:var(--mm-surface);color:var(--mm-ink);font:inherit;font-size:15px}
+.mm-input:focus{border-color:var(--mm-image);outline:none}
+.mm-btn{border:1px solid var(--mm-rule-strong);border-radius:8px;background:var(--mm-surface-2);color:var(--mm-ink);font:inherit;font-size:15px;font-weight:500;padding:10px 16px;cursor:pointer}
+.mm-btn:hover{border-color:var(--mm-muted)}
+.mm-btn:disabled{opacity:.5;cursor:not-allowed}
+.mm-btn-primary{background:var(--mm-image);border-color:var(--mm-image);color:#02111a;font-weight:600}
+.mm-btn-primary:hover{background:#6fe6ff;border-color:#6fe6ff}
+.mm-help{flex-basis:100%;font-size:14px;color:var(--mm-muted)}
+.mm-help summary{cursor:pointer;color:var(--mm-ink);width:max-content}
+.mm-help ol{margin:10px 0 0;padding-left:22px;max-width:72ch}
+.mm-help li{margin:4px 0}
+.mm-help code{font-size:13px;background:var(--mm-surface-2);border:1px solid var(--mm-rule);border-radius:5px;padding:1px 6px;color:var(--mm-ink)}
+
+/* Workspace */
+.mm-work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;margin-top:28px;align-items:start}
+.mm-pane{background:var(--mm-surface);border:1px solid var(--mm-rule);border-radius:14px;padding:22px}
+.mm-pane > h2{font-size:20px;margin-bottom:16px}
+.mm-drop{position:relative;display:grid;place-items:center;min-height:250px;border:1.5px dashed var(--mm-rule-strong);border-radius:10px;background:var(--mm-bg);cursor:pointer;overflow:hidden;text-align:center;padding:18px}
+.mm-drop:hover,.mm-drop.is-over{border-color:var(--mm-image)}
+.mm-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.mm-drop img{max-width:100%;max-height:320px;object-fit:contain;border-radius:6px;display:block}
+.mm-drop-empty strong{display:block;font-weight:500}
+.mm-drop-empty span{display:block;color:var(--mm-muted);font-size:14px;margin-top:4px}
+.mm .mm-file{font-size:14px;color:var(--mm-muted);margin-top:8px;min-height:21px;overflow-wrap:anywhere}
+.mm-field{margin-top:18px}
+.mm-field label{display:block;font-weight:500;font-size:15px}
+.mm-field small{display:block;color:var(--mm-muted);font-size:14px;margin:2px 0 8px}
+.mm-caption{display:block;width:100%;min-height:92px;resize:vertical;padding:11px 12px;border:1px solid var(--mm-rule-strong);border-radius:8px;background:var(--mm-bg);color:var(--mm-ink);font:inherit;font-size:15px}
+.mm-caption:focus{border-color:var(--mm-image);outline:none}
+.mm-examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mm-examples button{border:1px solid var(--mm-rule);border-radius:999px;background:transparent;color:var(--mm-muted);font:inherit;font-size:13px;padding:4px 10px;cursor:pointer}
+.mm-examples button:hover{color:var(--mm-ink);border-color:var(--mm-rule-strong)}
+.mm-run{width:100%;margin-top:18px;padding:12px 16px;font-size:16px}
+.mm .mm-message{margin-top:12px;font-size:14px;color:var(--mm-muted);min-height:42px}
+.mm-message[data-kind="error"]{color:var(--mm-warn)}
+
+/* Results: the probability ruler */
+.mm-results-head{display:flex;justify-content:space-between;gap:16px;align-items:baseline;margin-bottom:6px}
+.mm-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mm-muted)}
+.mm-legend span{display:inline-flex;align-items:center;gap:7px}
+.mm-legend span[hidden]{display:none}
+.mm-mark{display:inline-block;width:12px;height:12px;flex:none}
+.mm-mark.image{border-radius:50%;background:var(--mm-image)}
+.mm-mark.text{background:var(--mm-text);transform:rotate(45deg) scale(.82)}
+.mm-mark.fusion{border-radius:50%;background:transparent;border:3px solid var(--mm-fusion)}
+.mm-verdict{margin:14px 0 18px;padding:14px 16px;border-radius:10px;background:var(--mm-bg);border:1px solid var(--mm-rule)}
+.mm-verdict-main{font-family:var(--mm-cond);font-size:26px;font-weight:600;line-height:1.2}
+.mm-verdict-main .empty{color:var(--mm-faint)}
+.mm .mm-verdict p{color:var(--mm-muted);font-size:14px;margin-top:4px}
+.mm-verdict dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font-size:14px}
+.mm-verdict dt{display:flex;align-items:center;gap:7px;color:var(--mm-muted)}
+.mm-verdict dd{margin:0}
+.mm-ruler{display:grid;grid-template-columns:96px minmax(0,1fr) repeat(3,52px);column-gap:12px;align-items:center}
+.mm-ruler .hdr{font-size:13px;color:var(--mm-muted);padding-bottom:6px;border-bottom:1px solid var(--mm-rule);text-align:right}
+.mm-ruler .hdr.scale{position:relative;text-align:left;height:24px}
+.mm-ruler .hdr.scale span{position:absolute;transform:translateX(-50%)}
+.mm-ruler .hdr.scale span:first-child{transform:none}
+.mm-ruler .hdr.scale span:last-child{transform:translateX(-100%)}
+.mm-ruler .hdr.scale span.thr{color:var(--mm-ink)}
+.mm-ruler .cls{font-size:15px;padding:9px 0}
+.mm-ruler .cls.on{font-weight:600}
+.mm-ruler .val{text-align:right;font-size:14px;color:var(--mm-muted)}
+.mm-ruler .val.on{color:var(--mm-ink);font-weight:600}
+.mm-ruler .val.off-model{color:var(--mm-faint)}
+.mm-track{position:relative;height:22px}
+.mm-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--mm-rule-strong);border-radius:2px}
+.mm-track .thr{position:absolute;left:50%;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--mm-muted)}
+.mm-track .mm-mark{position:absolute;top:50%;margin:-6px 0 0 -6px;transition:left .45s cubic-bezier(.2,.7,.2,1)}
+.mm-track .mm-mark.fusion{width:14px;height:14px;margin:-7px 0 0 -7px}
+.mm .mm-ruler-note{font-size:14px;color:var(--mm-muted);margin-top:14px}
+.mm-results[data-state="empty"] .mm-ruler .val{color:var(--mm-faint)}
+
+/* Evidence */
+.mm-section{margin-top:56px;padding-top:28px;border-top:1px solid var(--mm-rule)}
+.mm .mm-section > p.mm-lede{margin:8px 0 24px}
+.mm-evidence{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px;align-items:start}
+.mm-table-wrap{overflow-x:auto}
+.mm-table{width:100%;border-collapse:collapse;font-size:15px}
+.mm-table th,.mm-table td{padding:10px 8px;border-bottom:1px solid var(--mm-rule);text-align:right}
+.mm-table th:first-child,.mm-table td:first-child{text-align:left;padding-left:0}
+.mm-table thead th{font-weight:500;color:var(--mm-muted);font-size:14px}
+.mm-table td:first-child .mm-mark{margin-right:9px;vertical-align:-1px}
+.mm-table tr.best td{font-weight:600}
+.mm .mm-caption-note{font-size:14px;color:var(--mm-muted);margin-top:10px;max-width:64ch}
+.mm-robust h3{margin-bottom:4px}
+.mm .mm-robust > p{font-size:14px;color:var(--mm-muted);margin:4px 0 14px}
+.mm-cond{margin-bottom:16px}
+.mm-cond-name{font-size:14px;margin-bottom:6px}
+.mm-bar{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;color:var(--mm-muted);margin:3px 0}
+.mm-bar-track{height:10px;background:var(--mm-bg);border-radius:3px;overflow:hidden}
+.mm-bar-fill{height:100%;border-radius:3px}
+.mm-bar-fill.image{background:var(--mm-image)}.mm-bar-fill.text{background:var(--mm-text)}.mm-bar-fill.fusion{background:var(--mm-fusion)}
+.mm-bar b{font-weight:500;color:var(--mm-ink);text-align:right}
+
+.mm-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.mm-model h3{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.mm-model p{color:var(--mm-muted);font-size:15px;max-width:42ch}
+.mm-model ul{margin:10px 0 0;padding-left:18px;color:var(--mm-muted);font-size:14px}
+.mm-model li{margin:3px 0}
+.mm .mm-data{margin-top:28px;font-size:15px;color:var(--mm-muted);max-width:76ch}
+.mm-foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--mm-rule);font-size:14px;color:var(--mm-muted);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media (max-width:960px){.mm-work,.mm-evidence,.mm-models{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .mm{padding:24px 16px 56px}
+  .mm-intro{grid-template-columns:1fr}
+  .mm-ruler{grid-template-columns:78px minmax(0,1fr) repeat(3,40px);column-gap:8px}
+  .mm-ruler .val,.mm-ruler .hdr{font-size:12px}
+  .mm-table{font-size:13px}.mm-table th,.mm-table td{padding:8px 3px;white-space:nowrap}
+  .mm-ruler .hdr.scale span:not(.thr){display:none}
+  .mm-results-head{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.mm-track .mm-mark{transition:none}}
 </style>
 </head>
 <body>
 <div id="space"><div class="grid"></div><div class="particles"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="../../../index.html">NAGA<span>RAJU</span></a><nav><a href="../../../index.html#home" data-i18n="home">Home</a><a href="../../../index.html#about" data-i18n="about">About</a><a href="../../../index.html#skills" data-i18n="skills">Skills</a><a href="../../../index.html#projects" data-i18n="projects">Projects</a><a href="../../../index.html#experience" data-i18n="experience">Experience</a><a href="../../../index.html#education" data-i18n="education">Education</a><a href="../../../index.html#contact" data-i18n="contact">Contact</a></nav><label class="language-select">🌐 <select id="languageSelect"><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="ja">日本語</option><option value="zh">中文</option></select></label></div></header>
 
-<main class="dashboardPage">
-<a class="back" href="../">← Back to Multimodal Classification Project</a>
-<div class="dashTop">
-  <div><div class="eyebrow">LIVE MULTIMODAL DASHBOARD</div><h1 class="dashTitle">Image + Text Classification</h1><p class="dashSub">The primary prediction comes from image pixels only. A caption is optional and is used only to run the text-only BiLSTM and multimodal fusion comparison.</p></div>
-  <div class="dashStatus" id="api-status" role="status"><span class="dashDot"></span><span id="api-status-text">API NOT CONNECTED</span></div>
+<main class="mm">
+<a class="mm-back" href="../">Back to the project overview</a>
+
+<section class="mm-intro" aria-labelledby="page-title">
+  <div>
+    <h1 id="page-title">Classify an image, then see what its caption changes</h1>
+    <p class="mm-lede">Upload a photo to detect seven object classes from the pixels alone. Add a caption to compare a text model and an image-and-text fusion model on the same picture.</p>
+  </div>
+  <p class="mm-status" id="api-status" role="status" data-state="idle"><span id="api-status-text">Not connected</span></p>
+</section>
+
+<div class="mm-connect">
+  <label for="api-url">Model server</label>
+  <input id="api-url" class="mm-input" type="url" inputmode="url" spellcheck="false" placeholder="http://127.0.0.1:8000">
+  <button id="connect" class="mm-btn" type="button">Check connection</button>
+  <details class="mm-help">
+    <summary>How to start the model server on your Mac</summary>
+    <ol>
+      <li>Open Terminal in the project folder and run <code>source .venv/bin/activate</code>.</li>
+      <li>Start the server with <code>python -m uvicorn src.api.main:app --port 8000</code>.</li>
+      <li>Keep <code>http://127.0.0.1:8000</code> above and choose Check connection.</li>
+      <li>If Chrome asks to allow access to devices on your local network, allow it. If it was blocked, open Site settings for this page and allow Local network access.</li>
+    </ol>
+  </details>
 </div>
 
-<div class="dashControls">
-  <input id="api-url" class="dashInput" type="url" inputmode="url" aria-label="Inference API URL" placeholder="http://127.0.0.1:8000">
-  <button id="connect" class="btn primary" type="button">Connect / Check API</button>
+<div class="mm-work">
+  <form class="mm-pane" id="predict-form" aria-labelledby="input-title">
+    <h2 id="input-title">Your image</h2>
+    <label class="mm-drop" id="drop" for="image-file">
+      <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <span class="mm-drop-empty" id="drop-empty"><strong>Drop an image here or choose a file</strong><span>JPEG, PNG or WebP, up to 12 MB</span></span>
+      <img id="preview-image" alt="" hidden>
+    </label>
+    <p class="mm-file" id="file-name" aria-live="polite"></p>
+
+    <div class="mm-field">
+      <label for="caption">Caption (optional)</label>
+      <small>The image prediction never uses it. With a caption, the text and fusion models run too.</small>
+      <textarea id="caption" class="mm-caption" placeholder="A dog sitting in the basket of a bicycle."></textarea>
+      <div class="mm-examples" aria-label="Example captions">
+        <button type="button" data-caption="A man riding a motorcycle down a city street.">Motorcycle on a street</button>
+        <button type="button" data-caption="A dog sitting in the basket of a bicycle.">Dog in a bicycle basket</button>
+        <button type="button" data-caption="A red double decker bus driving past other buses.">Double-decker bus</button>
+        <button type="button" data-caption="">Clear caption</button>
+      </div>
+    </div>
+
+    <button class="mm-btn mm-btn-primary mm-run" id="run-prediction" type="submit" disabled>Classify image</button>
+    <p class="mm-message" id="message" aria-live="polite"></p>
+  </form>
+
+  <section class="mm-pane mm-results" id="results" data-state="empty" aria-labelledby="results-title">
+    <div class="mm-results-head">
+      <h2 id="results-title">Class scores</h2>
+      <div class="mm-legend" id="legend">
+        <span data-model="image_only"><i class="mm-mark image"></i>Image</span>
+        <span data-model="text_only" hidden><i class="mm-mark text"></i>Text</span>
+        <span data-model="multimodal" hidden><i class="mm-mark fusion"></i>Fusion</span>
+      </div>
+    </div>
+    <div class="mm-verdict" id="verdict" aria-live="polite">
+      <div class="mm-verdict-main"><span class="empty">No image classified yet</span></div>
+      <p>Classes scoring 50% or more count as present. An image can contain several.</p>
+    </div>
+    <div class="mm-ruler" id="ruler" role="table" aria-label="Score for each class and model"></div>
+    <p class="mm-ruler-note" id="ruler-note">Each row is one class. The dashed line marks the 50% decision threshold.</p>
+  </section>
 </div>
-<p class="dashNote">For your local college demonstration, run the FastAPI service on your Mac and use <strong>http://127.0.0.1:8000</strong>. Click <strong>Connect / Check API</strong> and allow Chrome's Loopback network permission when prompted. The image-only prediction does not use the caption. Add a caption only when you want to compare the BiLSTM and fusion branches.</p>
 
-<section class="metrics" aria-label="Model setup">
-  <div class="metric"><span>MODEL BRANCHES</span><strong>3 trained models</strong></div>
-  <div class="metric"><span>TARGET CLASSES</span><strong>7 labels</strong></div>
-  <div class="metric"><span>IMAGE INPUT</span><strong>224 × 224 RGB</strong></div>
-</section>
-
-<section class="workspace">
-  <div class="card2">
-    <div class="title2">INPUT • IMAGE + OPTIONAL CAPTION</div>
-    <form class="panel" id="predict-form">
-      <label class="label" for="image-file">1. SELECT AN IMAGE</label>
-      <label class="uploadBox" for="image-file">
-        <span id="upload-label"><strong>＋ Choose an image</strong><small>JPEG, PNG or WebP · maximum 12 MB</small></span>
-        <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" required>
-      </label>
-      <label class="label" for="caption" style="margin-top:18px">2. OPTIONAL CAPTION (FOR TEXT / FUSION COMPARISON)</label>
-      <textarea id="caption" class="captionInput" placeholder="Optional: A dog is resting on the pavement beside a bicycle."></textarea>
-      <button class="primaryBtn" id="run-prediction" type="submit" disabled style="width:100%;margin-top:14px">Predict from image →</button>
-      <p class="message" id="message" aria-live="polite">Connect to the local API. Uploading an image is enough for the primary prediction; a caption is optional.</p>
-    </form>
-  </div>
-
-  <div class="card2">
-    <div class="title2">IMAGE PREVIEW</div>
-    <div class="preview" id="preview">
-      <div class="previewEmpty" id="preview-empty"><div class="cameraIcon">▧</div><strong>Your selected image will appear here</strong><p>Choose an image from your device to preview it before running inference.</p></div>
-      <img id="preview-image" alt="Selected input preview" hidden>
+<section class="mm-section" aria-labelledby="evidence-title">
+  <h2 id="evidence-title">How the three models compare</h2>
+  <p class="mm-lede">Scores on 750 held-out COCO 2017 images that no model saw during training or model selection.</p>
+  <div class="mm-evidence">
+    <div>
+      <div class="mm-table-wrap"><table class="mm-table mm-num" aria-describedby="table-note">
+        <thead><tr><th scope="col">Model</th><th scope="col">Macro-F1</th><th scope="col">Micro-F1</th><th scope="col">mAP</th><th scope="col">All labels right</th></tr></thead>
+        <tbody id="metrics-body">
+          <tr data-model="image_only"><td><i class="mm-mark image"></i>Image only</td><td>0.750</td><td>0.742</td><td>0.854</td><td>55.9%</td></tr>
+          <tr data-model="text_only"><td><i class="mm-mark text"></i>Text only</td><td>0.856</td><td>0.843</td><td>0.929</td><td>74.3%</td></tr>
+          <tr data-model="multimodal" class="best"><td><i class="mm-mark fusion"></i>Fusion</td><td>0.858</td><td>0.845</td><td>0.931</td><td>74.5%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mm-caption-note" id="table-note">With complete captions, fusion and text are statistically tied: the 95% interval for their macro-F1 difference is −0.010 to +0.014. Both beat the image model by about 0.11.</p>
+    </div>
+    <div class="mm-robust">
+      <h3>When captions stop naming the object, fusion falls back on the image</h3>
+      <p>Macro-F1 for the same trained models when only the captions change.</p>
+      <div id="robustness"></div>
     </div>
   </div>
 </section>
 
-<section class="card2 datasetPanel" aria-labelledby="dataset-title">
-  <div class="title2">DATASET • COCO 2017</div>
-  <div class="panel">
-    <div class="datasetGrid">
-      <div class="datasetMetric"><span>Training images</span><strong>3,000</strong></div>
-      <div class="datasetMetric"><span>Validation images</span><strong>750</strong></div>
-      <div class="datasetMetric"><span>Total paired images</span><strong>3,750</strong></div>
-      <div class="datasetMetric"><span>Target classes</span><strong>6</strong></div>
-    </div>
-    <p class="dashNote" style="margin:13px 0 0">Seven selected MS COCO 2017 categories: bicycle, bird, bus, cat, dog, horse and motorcycle. Ground-truth labels come from instance annotations; captions are the text-model input. The split uses separate official train2017 and val2017 images. The seven-class manifest and models are being regenerated; older model artifacts will be rejected by the API.</p>
-    <div class="classPills" aria-label="Six target classes"><span>Bicycle</span><span>Bird</span><span>Bus</span><span>Cat</span><span>Dog</span><span>Horse</span><span>Motorcycle</span></div>
-    <h3 class="validationTitle">Archived six-class baseline metrics · 750 images</h3>
-    <p class="metricsMessage" id="validation-source-note">Historical six-class evaluation only. These figures are NOT seven-class results. They remain visible offline until the new seven-class models have been trained and evaluated.</p>
-    <div class="validationGrid" id="validation-metrics" aria-live="polite">
-      <article class="validationCard"><h4>Image-only CNN</h4><div class="validationMetric"><span>Macro F1</span><strong>0.7043</strong></div><div class="validationMetric"><span>Micro F1</span><strong>0.6972</strong></div><div class="validationMetric"><span>mAP</span><strong>0.8536</strong></div><div class="validationMetric"><span>Exact match</span><strong>0.4000</strong></div></article>
-      <article class="validationCard"><h4>Text-only BiLSTM</h4><div class="validationMetric"><span>Macro F1</span><strong>0.7551</strong></div><div class="validationMetric"><span>Micro F1</span><strong>0.7471</strong></div><div class="validationMetric"><span>mAP</span><strong>0.8402</strong></div><div class="validationMetric"><span>Exact match</span><strong>0.5067</strong></div></article>
-      <article class="validationCard"><h4>Multimodal fusion</h4><div class="validationMetric"><span>Macro F1</span><strong>0.7593</strong></div><div class="validationMetric"><span>Micro F1</span><strong>0.7498</strong></div><div class="validationMetric"><span>mAP</span><strong>0.9036</strong></div><div class="validationMetric"><span>Exact match</span><strong>0.5067</strong></div></article>
-    </div>
+<section class="mm-section" aria-labelledby="models-title">
+  <h2 id="models-title">What each model sees</h2>
+  <div class="mm-models" style="margin-top:20px">
+    <article class="mm-model">
+      <h3><i class="mm-mark image"></i>Image model</h3>
+      <p>EfficientNetB0 pretrained on ImageNet reads the 224 × 224 photo and summarises it as 1,280 features.</p>
+      <ul><li>Chosen over ResNet50 by cross-validation</li><li>Never receives the caption</li></ul>
+    </article>
+    <article class="mm-model">
+      <h3><i class="mm-mark text"></i>Text model</h3>
+      <p>Word2Vec vectors, trained on the training captions, feed a bidirectional GRU that reads the caption in both directions.</p>
+      <ul><li>Chosen over an LSTM and over embeddings learned from scratch</li><li>Strong when the caption names the object</li></ul>
+    </article>
+    <article class="mm-model">
+      <h3><i class="mm-mark fusion"></i>Fusion model</h3>
+      <p>Joins both encodings and learns how to weigh them, after each branch is first trained on its own.</p>
+      <ul><li>Two-stage training adds 0.10 macro-F1 over training everything at once</li><li>Stays usable when the caption is vague or missing</li></ul>
+    </article>
   </div>
+  <p class="mm-data">Trained on 3,000 images from COCO 2017 with their human-written captions, and tested on 750 held-out images. Classes: bicycle, bird, bus, cat, dog, horse and motorcycle.</p>
 </section>
 
-<section class="resultsSection" aria-labelledby="results-title">
-  <div class="resultsHead"><div><h2 id="results-title">Primary image-only prediction</h2><p>The main answer is generated by EfficientNetB0 using image pixels only. The caption is not passed to this model.</p></div></div>
-  <div id="primary-image-result" class="primaryResult" aria-live="polite">
-    <article class="resultCard"><h3>Image-only CNN · EfficientNetB0</h3><p class="predicted">Waiting for an image upload.</p></article>
-  </div>
-  <div class="resultsHead" style="margin-top:28px"><div><h2>Optional text and multimodal comparison</h2><p>These two branches run only when you enter a caption. The text model reads the caption; fusion uses both image and caption.</p></div></div>
-  <div class="resultsGrid" id="results-grid" aria-live="polite">
-    <article class="resultCard"><h3>Text-only BiLSTM</h3><p class="predicted">Add a caption to run this branch.</p></article>
-    <article class="resultCard"><h3>Multimodal fusion</h3><p class="predicted">Add a caption to run this branch.</p></article>
-  </div>
-  <p class="dashNote" style="margin-top:10px">This is a multi-label task. The top-ranked class is shown as the primary image prediction; expand the score details to inspect all six independent class scores. Other classes may also be present.</p>
-</section>
-
-<section class="card2 datasetPanel" aria-labelledby="example-title" style="margin-top:18px">
-  <div class="title2">RECORDED LOCAL INFERENCE EXAMPLE</div>
-  <div class="panel">
-    <h2 id="example-title" style="font-size:19px;margin:0 0 7px">Example: dog resting beside a bicycle</h2>
-    <p class="dashNote">A recorded prediction from the successful local demo shown in your uploaded screenshot. It is an example run, not the output for a new upload.</p>
-    <div class="resultsGrid">
-      <article class="resultCard"><h3>Image-only CNN</h3><p class="predicted">Predicted: bicycle, dog</p>
-        <div class="scoreRow"><span>bicycle</span><div class="scoreTrack"><div class="scoreFill" style="width:99.9%"></div></div><span class="scoreValue">99.9%</span></div>
-        <div class="scoreRow"><span>dog</span><div class="scoreTrack"><div class="scoreFill" style="width:95.6%"></div></div><span class="scoreValue">95.6%</span></div>
-        <div class="scoreRow"><span>cat</span><div class="scoreTrack"><div class="scoreFill" style="width:19%"></div></div><span class="scoreValue">19.0%</span></div>
-        <div class="scoreRow"><span>bus</span><div class="scoreTrack"><div class="scoreFill" style="width:12.1%"></div></div><span class="scoreValue">12.1%</span></div>
-        <div class="scoreRow"><span>horse</span><div class="scoreTrack"><div class="scoreFill" style="width:4.7%"></div></div><span class="scoreValue">4.7%</span></div>
-        <div class="scoreRow"><span>bird</span><div class="scoreTrack"><div class="scoreFill" style="width:1.6%"></div></div><span class="scoreValue">1.6%</span></div>
-      </article>
-      <article class="resultCard"><h3>Text-only BiLSTM</h3><p class="predicted">Predicted: dog, cat</p>
-        <div class="scoreRow"><span>dog</span><div class="scoreTrack"><div class="scoreFill" style="width:59%"></div></div><span class="scoreValue">59.0%</span></div>
-        <div class="scoreRow"><span>cat</span><div class="scoreTrack"><div class="scoreFill" style="width:50.5%"></div></div><span class="scoreValue">50.5%</span></div>
-        <div class="scoreRow"><span>bicycle</span><div class="scoreTrack"><div class="scoreFill" style="width:47.6%"></div></div><span class="scoreValue">47.6%</span></div>
-        <div class="scoreRow"><span>bird</span><div class="scoreTrack"><div class="scoreFill" style="width:47%"></div></div><span class="scoreValue">47.0%</span></div>
-        <div class="scoreRow"><span>bus</span><div class="scoreTrack"><div class="scoreFill" style="width:40.6%"></div></div><span class="scoreValue">40.6%</span></div>
-        <div class="scoreRow"><span>horse</span><div class="scoreTrack"><div class="scoreFill" style="width:39.6%"></div></div><span class="scoreValue">39.6%</span></div>
-      </article>
-      <article class="resultCard"><h3>Multimodal fusion</h3><p class="predicted">Predicted: bicycle</p>
-        <div class="scoreRow"><span>bicycle</span><div class="scoreTrack"><div class="scoreFill" style="width:100%"></div></div><span class="scoreValue">100.0%</span></div>
-        <div class="scoreRow"><span>bus</span><div class="scoreTrack"><div class="scoreFill" style="width:38.9%"></div></div><span class="scoreValue">38.9%</span></div>
-        <div class="scoreRow"><span>dog</span><div class="scoreTrack"><div class="scoreFill" style="width:23.8%"></div></div><span class="scoreValue">23.8%</span></div>
-        <div class="scoreRow"><span>bird</span><div class="scoreTrack"><div class="scoreFill" style="width:10.2%"></div></div><span class="scoreValue">10.2%</span></div>
-        <div class="scoreRow"><span>cat</span><div class="scoreTrack"><div class="scoreFill" style="width:7.8%"></div></div><span class="scoreValue">7.8%</span></div>
-        <div class="scoreRow"><span>horse</span><div class="scoreTrack"><div class="scoreFill" style="width:3.4%"></div></div><span class="scoreValue">3.4%</span></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<div class="notePanel"><strong>How to run the local demo:</strong> activate the project's virtual environment, start the FastAPI server with <code>uvicorn src.api.main:app --reload</code>, then connect to <code>http://127.0.0.1:8000</code> above. The API must report all three trained models and the text vocabulary as ready before predictions can run.</div>
+<footer class="mm-foot">
+  <span>Seven-class multimodal classification, ISEP IG.3510 Machine Learning project</span>
+  <a href="https://github.com/dnagaraju271/multimodal-image-text-classification">Source code on GitHub</a>
+</footer>
 </main>
-<footer class="foot">Multimodal Image + Text Classification • EfficientNetB0 • BiLSTM • FastAPI</footer>
 
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const apiInput=$("api-url"),status=$("api-status"),statusText=$("api-status-text"),connectButton=$("connect"),runButton=$("run-prediction"),message=$("message"),form=$("predict-form"),fileInput=$("image-file");
-const apiDefault=window.MM_API_BASE||localStorage.getItem("multimodalInferenceApi")||"http://127.0.0.1:8000";
-const modelTitles={image_only:"Image-only CNN",text_only:"Text-only BiLSTM",multimodal:"Multimodal fusion"};
+const CLASSES=["bicycle","bird","bus","cat","dog","horse","motorcycle"];
+const MODELS=[["image_only","image","Image"],["text_only","text","Text"],["multimodal","fusion","Fusion"]];
+const ROBUSTNESS=[
+  ["Original captions",{image_only:.750,text_only:.856,multimodal:.858}],
+  ["Class words removed",{image_only:.750,text_only:.524,multimodal:.728}],
+  ["No caption",{image_only:.750,text_only:.047,multimodal:.735}]
+];
+const apiInput=$("api-url"),statusEl=$("api-status"),statusText=$("api-status-text"),connectButton=$("connect"),
+      runButton=$("run-prediction"),message=$("message"),form=$("predict-form"),fileInput=$("image-file"),
+      drop=$("drop"),preview=$("preview-image"),captionEl=$("caption");
 let apiBase="",previewUrl="";
-apiInput.value=apiDefault;
-function setStatus(label,kind){
- statusText.textContent=label;
- status.className="dashStatus"+(kind?" "+kind:"");
+apiInput.value=window.MM_API_BASE||localStorage.getItem("multimodalInferenceApi")||"http://127.0.0.1:8000";
+
+const pct=v=>(v*100).toFixed(1)+"%";
+const title=c=>c.charAt(0).toUpperCase()+c.slice(1);
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function mark(kind){return el("i","mm-mark "+kind)}
+function say(text,kind){message.textContent=text;message.dataset.kind=kind||""}
+function setStatus(text,state){statusText.textContent=text;statusEl.dataset.state=state||"idle"}
+
+/* Robustness bars, drawn from the data above */
+function drawRobustness(){
+  const host=$("robustness");host.replaceChildren();
+  for(const [name,scores] of ROBUSTNESS){
+    const block=el("div","mm-cond");block.append(el("div","mm-cond-name",name));
+    for(const [key,kind,label] of MODELS){
+      const row=el("div","mm-bar mm-num");
+      const track=el("div","mm-bar-track");const fill=el("div","mm-bar-fill "+kind);fill.style.width=(scores[key]*100)+"%";track.append(fill);
+      row.title=label+": macro-F1 "+scores[key].toFixed(3);
+      row.append(el("span",null,label),track,el("b",null,scores[key].toFixed(2)));block.append(row);
+    }
+    host.append(block);
+  }
+}
+
+/* The probability ruler */
+function drawRuler(results){
+  const ruler=$("ruler");ruler.replaceChildren();
+  const avail=MODELS.filter(([k])=>results&&results[k]);
+  const scale=el("div","hdr scale");["0%","50%","100%"].forEach((t,i)=>{const s=el("span",i===1?"thr":null,t);s.style.left=(i*50)+"%";scale.append(s)});
+  ruler.append(el("div","hdr",""),scale);
+  for(const [key,kind,label] of MODELS){const h=el("div","hdr",label);h.setAttribute("role","columnheader");ruler.append(h)}
+  const score=(key,c)=>{const r=results&&results[key];if(!r)return null;const hit=(r.ranked_classes||[]).find(x=>x.class===c);return hit?Math.max(0,Math.min(1,Number(hit.probability)||0)):null};
+  const order=results&&results.image_only?[...CLASSES].sort((a,b)=>score("image_only",b)-score("image_only",a)):CLASSES;
+  for(const c of order){
+    const imageOn=(score("image_only",c)??0)>=.5;
+    const name=el("div","cls"+(imageOn?" on":""),title(c));name.setAttribute("role","rowheader");
+    const track=el("div","mm-track");track.append(el("span","thr"));
+    for(const [key,kind,label] of avail){
+      const v=score(key,c);if(v==null)continue;
+      const m=mark(kind);m.style.left=(v*100)+"%";m.title=label+": "+pct(v);track.append(m);
+    }
+    ruler.append(name,track);
+    for(const [key,kind] of MODELS){
+      const v=score(key,c);
+      ruler.append(el("div","val mm-num"+(v==null?" off-model":v>=.5?" on":""),v==null?"–":pct(v)));
+    }
+  }
+  for(const [key] of MODELS){const leg=document.querySelector('#legend [data-model="'+key+'"]');if(leg)leg.hidden=key!=="image_only"&&!(results&&results[key])}
+}
+
+function labelsOf(r){return (r.predicted_labels||[]).map(title)}
+function drawVerdict(results){
+  const v=$("verdict");v.replaceChildren();
+  const img=results.image_only;const labels=labelsOf(img);
+  const main=el("div","mm-verdict-main");
+  if(labels.length){main.textContent=labels.join(", ")}
+  else{const top=(img.ranked_classes||[])[0];main.append(el("span","empty","No class above 50%"));if(top){const p=el("p",null,"Closest: "+title(top.class)+" at "+pct(top.probability));v.append(main,p);return drawCompare(v,results)}}
+  v.append(main,el("p",null,"Image prediction, from the pixels only."));
+  drawCompare(v,results);
+}
+function drawCompare(v,results){
+  if(!results.text_only&&!results.multimodal)return;
+  const dl=el("dl");
+  for(const [key,kind,label] of MODELS.slice(1)){
+    if(!results[key])continue;
+    const dt=el("dt");dt.append(mark(kind),document.createTextNode(label+" model"));
+    const l=labelsOf(results[key]);dl.append(dt,el("dd",null,l.length?l.join(", "):"No class above 50%"));
+  }
+  v.append(dl);
+}
+
+async function request(path,options={}){
+  const host=new URL(apiBase||baseUrl()).hostname.toLowerCase();
+  const loop=["127.0.0.1","localhost","::1"].includes(host);
+  return fetch((apiBase||baseUrl())+path,{...options,mode:"cors",...(loop?{targetAddressSpace:"loopback"}:{})});
 }
 function baseUrl(){return apiInput.value.trim().replace(/\/+$/,"")}
-function apiRequestOptions(base,options={}){
- const host=new URL(base).hostname.toLowerCase();
- const isLoopback=host==="127.0.0.1"||host==="localhost"||host==="::1";
- return {...options,mode:"cors",...(isLoopback?{targetAddressSpace:"loopback"}:{})};
-}
-function isLoopbackUrl(base){
- try{
-  const host=new URL(base).hostname.toLowerCase();
-  return host==="127.0.0.1"||host==="localhost"||host==="::1";
- }catch(error){return false}
-}
-async function loadValidationMetrics(){
- const target=$("validation-metrics");
- try{
-  const response=await fetch(apiBase+"/api/metrics",apiRequestOptions(apiBase,{cache:"no-store"}));
-  if(!response.ok)throw new Error("Metrics request failed (HTTP "+response.status+").");
-  const payload=await response.json();
-  if(!payload.available||!payload.report||!payload.report.models)throw new Error(payload.message||"Saved evaluation report is not available.");
-  const names=[
-   ["image_only","Image-only CNN"],
-   ["text_only","Text-only BiLSTM"],
-   ["multimodal","Multimodal fusion"]
-  ];
-  const cards=[];
-  const metricValue=(model,keys)=>{
-   for(const key of keys){
-    const value=Number(model[key]);
-    if(Number.isFinite(value))return value.toFixed(4);
-   }
-   return "—";
-  };
-  for(const [key,title] of names){
-   const model=payload.report.models[key];
-   if(!model)continue;
-   const card=document.createElement("article");card.className="validationCard";
-   const heading=document.createElement("h4");heading.textContent=title;card.append(heading);
-   const rows=[
-    ["Macro F1",metricValue(model,["macro_f1"])],
-    ["Micro F1",metricValue(model,["micro_f1"])],
-    ["mAP",metricValue(model,["mean_average_precision","map","mAP"])],
-    ["Exact match",metricValue(model,["exact_match_accuracy","exact_match","subset_accuracy"])]
-   ];
-   for(const [labelText,value] of rows){
-    const row=document.createElement("div");row.className="validationMetric";
-    const label=document.createElement("span");label.textContent=labelText;
-    const result=document.createElement("strong");result.textContent=value;
-    row.append(label,result);card.append(row);
-   }
-   cards.push(card);
-  }
-  if(!cards.length)throw new Error("No model metrics were found in the saved report.");
-  target.replaceChildren(...cards);
-  const sourceNote=$("validation-source-note");
-  if(sourceNote)sourceNote.textContent="Loaded the saved evaluation report from your running local FastAPI service.";
- }catch(error){
-  const sourceNote=$("validation-source-note");
-  if(sourceNote)sourceNote.textContent="Showing the archived six-class baseline only. Start the API with compatible seven-class models to replace these metrics with the new evaluation report.";
- }
-}
-async function connect(){
- const base=baseUrl();
- apiBase="";runButton.disabled=true;
- if(!base){setStatus("API URL REQUIRED","error");message.textContent="Enter the API address first.";return false}
- setStatus("CHECKING API","");
- connectButton.disabled=true;connectButton.textContent="Checking…";
- message.textContent="Checking Chrome permission, API health and model readiness…";
- try{
-  if(isLoopbackUrl(base)&&navigator.permissions?.query){
-   try{
-    const loopbackPermission=await navigator.permissions.query({name:"loopback-network"});
-    if(loopbackPermission.state==="denied"){
-     throw new Error("LOOPBACK_PERMISSION_DENIED");
+
+async function loadMetrics(){
+  try{
+    const r=await request("/api/metrics",{cache:"no-store"});if(!r.ok)return;
+    const data=await r.json();const models=data.report&&data.report.models;if(!models)return;
+    for(const [key] of MODELS){
+      const m=models[key];const row=document.querySelector('#metrics-body tr[data-model="'+key+'"]');
+      if(!m||!row)continue;const cells=row.querySelectorAll("td");
+      const vals=[m.macro_f1,m.micro_f1,m.mean_average_precision];
+      vals.forEach((x,i)=>{if(Number.isFinite(Number(x)))cells[i+1].textContent=Number(x).toFixed(3)});
+      if(Number.isFinite(Number(m.exact_match_accuracy)))cells[4].textContent=pct(Number(m.exact_match_accuracy));
     }
-   }catch(permissionError){
-    if(permissionError.message==="LOOPBACK_PERMISSION_DENIED")throw permissionError;
-    // Older browsers may not expose the granular Loopback permission query.
-   }
-  }
-  const health=await fetch(base+"/api/health",apiRequestOptions(base,{cache:"no-store"}));
-  if(!health.ok)throw new Error("Health check failed (HTTP "+health.status+").");
-  const response=await fetch(base+"/api/models/status",apiRequestOptions(base,{cache:"no-store"}));
-  if(!response.ok)throw new Error("Model status check failed (HTTP "+response.status+").");
-  const data=await response.json();
-  const loaded=Object.values(data.models||{}).filter(Boolean).length;
-  if(!data.ready||loaded!==3||!data.vocabulary){
-   setStatus("MODELS NOT READY","error");
-   message.textContent=data.message||"The three models and text vocabulary are not all available.";
-   return false;
-  }
-  apiBase=base;
-  localStorage.setItem("multimodalInferenceApi",base);
-  setStatus("API ONLINE · 3/3 MODELS READY","online");
-  message.textContent="Connected successfully. Upload an image for the primary visual prediction. A caption is optional for text and fusion comparison.";
-  runButton.disabled=false;
-  await loadValidationMetrics();
-  return true;
- }catch(error){
-  setStatus("API CONNECTION FAILED","error");
-  if(error.message==="LOOPBACK_PERMISSION_DENIED"){
-   message.textContent="Chrome is blocking localhost access. Open the site controls beside the address bar → Site settings → Loopback network → Allow, then reload this page.";
-  }else if(error.message.includes("Failed to fetch")){
-   let permissionState="unknown";
-   try{
-    const permission=await navigator.permissions.query({name:"loopback-network"});
-    permissionState=permission.state;
-   }catch(ignore){}
-   message.textContent=permissionState==="denied"
-    ?"Chrome has denied Loopback network access. Open Site settings for this GitHub Pages site and set Loopback network to Allow."
-    :"Chrome could not reach localhost. Check Site settings → Loopback network, then test http://127.0.0.1:8000/api/health directly in another tab.";
-  }else{
-   message.textContent=error.message;
-  }
-  return false;
- }finally{
-  connectButton.disabled=false;connectButton.textContent="Connect / Check API";
- }
+  }catch(e){/* keep the published figures */}
 }
+
+async function connect(){
+  apiBase="";runButton.disabled=true;
+  const base=baseUrl();
+  if(!base){setStatus("Server address needed","error");say("Enter the model server address, for example http://127.0.0.1:8000.","error");return false}
+  try{new URL(base)}catch(e){setStatus("Invalid address","error");say("That address is not a valid URL. It should look like http://127.0.0.1:8000.","error");return false}
+  setStatus("Checking…","checking");connectButton.disabled=true;
+  try{
+    const health=await request("/api/health",{cache:"no-store"});
+    if(!health.ok)throw new Error("The server answered with HTTP "+health.status+" to the health check.");
+    const r=await request("/api/models/status",{cache:"no-store"});
+    if(!r.ok)throw new Error("The server answered with HTTP "+r.status+" to the model check.");
+    const data=await r.json();
+    if(!data.ready){setStatus("Models not ready","error");say(data.message||"The server is running, but the three models are not all loaded.","error");return false}
+    apiBase=base;localStorage.setItem("multimodalInferenceApi",base);
+    setStatus("Connected, 3 models ready","online");
+    say(fileInput.files[0]?"Ready. Choose Classify image.":"Connected. Choose an image to classify.");
+    runButton.disabled=!fileInput.files[0];
+    loadMetrics();return true;
+  }catch(error){
+    setStatus("Not connected","error");
+    const blocked=/Failed to fetch|NetworkError|Load failed/i.test(error.message);
+    say(blocked?"Could not reach "+base+". Check that the server is running, then allow local network access for this page in your browser's site settings.":error.message,"error");
+    return false;
+  }finally{connectButton.disabled=false}
+}
+
+function useFile(file){
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){say("Choose a JPEG, PNG or WebP image.","error");return}
+  if(file.size>12*1024*1024){say("This image is larger than 12 MB. Choose a smaller file.","error");return}
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.alt="Selected image: "+file.name;preview.hidden=false;$("drop-empty").hidden=true;
+  $("file-name").textContent=file.name+", "+(file.size/1024/1024).toFixed(2)+" MB";
+  runButton.disabled=!apiBase;
+  say(apiBase?"Ready. Choose Classify image.":"Image selected. Check the connection to the model server first.");
+}
+fileInput.addEventListener("change",()=>useFile(fileInput.files[0]));
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("is-over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("is-over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);fileInput.files=dt.files;useFile(f)});
+document.querySelectorAll(".mm-examples button").forEach(b=>b.addEventListener("click",()=>{captionEl.value=b.dataset.caption;captionEl.focus()}));
 connectButton.addEventListener("click",connect);
-apiInput.addEventListener("change",()=>{
- apiBase="";runButton.disabled=true;setStatus("CHECK CONNECTION","");
- message.textContent="API address changed. Connect again before running predictions.";
+apiInput.addEventListener("change",()=>{apiBase="";runButton.disabled=true;setStatus("Not connected","idle");say("Address changed. Check the connection again.")});
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const file=fileInput.files[0],caption=captionEl.value.trim();
+  if(!file){say("Choose an image first.","error");return}
+  if(!apiBase&&!await connect())return;
+  const body=new FormData();body.append("file",file);body.append("caption",caption);
+  runButton.disabled=true;runButton.textContent="Classifying…";
+  say(caption?"Running the image, text and fusion models…":"Running the image model…");
+  try{
+    const r=await request("/api/predict",{method:"POST",body});
+    const payload=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(payload.detail||"The server could not classify the image (HTTP "+r.status+").");
+    const results=payload.results||{};
+    if(!results.image_only)throw new Error("The server's answer has no image prediction. Check that the API is up to date.");
+    $("results").dataset.state="done";
+    drawVerdict(results);drawRuler(results);
+    $("ruler-note").textContent=caption
+      ?"Rows are sorted by the image score. The image model ignored the caption; the text and fusion models used it."
+      :"Rows are sorted by the image score. Add a caption to compare the text and fusion models.";
+    say(caption?"Done. Compare where the three markers sit on each row.":"Done.");
+  }catch(error){say(error.message,"error")}
+  finally{runButton.disabled=!apiBase;runButton.textContent="Classify image"}
 });
-fileInput.addEventListener("change",()=>{
- const file=fileInput.files[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  fileInput.value="";message.textContent="Choose a JPEG, PNG or WebP image.";return;
- }
- if(file.size>12*1024*1024){fileInput.value="";message.textContent="The image exceeds the 12 MB upload limit.";return}
- if(previewUrl)URL.revokeObjectURL(previewUrl);
- previewUrl=URL.createObjectURL(file);
- $("preview-image").src=previewUrl;$("preview-image").hidden=false;$("preview-empty").hidden=true;
- $("upload-label").innerHTML="<strong>"+file.name.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</strong><small>"+(file.size/1024/1024).toFixed(2)+" MB · selected</small>";
-});
-function renderPrimaryImageResult(data){
- const card=document.createElement("article");card.className="resultCard";
- const title=document.createElement("h3");title.textContent="Image-only CNN · EfficientNetB0";card.append(title);
- const best=(data.ranked_classes||[])[0];
- const primary=document.createElement("div");primary.className="primaryClass";
- primary.textContent=best?best.class:"No prediction available";card.append(primary);
- const score=document.createElement("p");score.className="primaryScore";
- score.textContent=best?"Top-ranked image class · model score "+(Number(best.probability)*100).toFixed(1)+"%":"The model returned no class scores.";card.append(score);
- const note=document.createElement("p");note.className="predicted";
- note.textContent="This result uses the image only. The caption does not affect this prediction.";card.append(note);
- const details=document.createElement("details");details.className="scoreDetails";
- const summary=document.createElement("summary");summary.textContent="Show all six image-class scores";details.append(summary);
- for(const item of data.ranked_classes||[]){
-  const row=document.createElement("div");row.className="scoreRow";
-  const label=document.createElement("span");label.textContent=item.class;
-  const track=document.createElement("div");track.className="scoreTrack";
-  const fill=document.createElement("div");fill.className="scoreFill";
-  const value=Math.max(0,Math.min(1,Number(item.probability)||0));
-  fill.style.width=(value*100)+"%";track.append(fill);
-  const percent=document.createElement("span");percent.className="scoreValue";percent.textContent=(value*100).toFixed(1)+"%";
-  row.append(label,track,percent);details.append(row);
- }
- card.append(details);return card;
-}
-function renderResultCard(key,data){
- const card=document.createElement("article");card.className="resultCard";
- const title=document.createElement("h3");title.textContent=modelTitles[key]||key;card.append(title);
- const predicted=document.createElement("p");predicted.className="predicted";
- predicted.textContent="Predicted: "+(data.predicted_labels?.length?data.predicted_labels.join(", "):"no class above 0.50");
- card.append(predicted);
- for(const item of data.ranked_classes||[]){
-  const row=document.createElement("div");row.className="scoreRow";
-  const label=document.createElement("span");label.textContent=item.class;
-  const track=document.createElement("div");track.className="scoreTrack";
-  const fill=document.createElement("div");fill.className="scoreFill";
-  const value=Math.max(0,Math.min(1,Number(item.probability)||0));
-  fill.style.width=(value*100)+"%";track.append(fill);
-  const percent=document.createElement("span");percent.className="scoreValue";percent.textContent=(value*100).toFixed(1)+"%";
-  row.append(label,track,percent);card.append(row);
- }
- return card;
-}
-form.addEventListener("submit",async event=>{
- event.preventDefault();
- const file=fileInput.files[0],caption=$("caption").value.trim();
- if(!file){message.textContent="Choose an image first.";return}
- if(!apiBase&&!await connect())return;
- const body=new FormData();body.append("file",file);body.append("caption",caption);
- runButton.disabled=true;runButton.textContent="Running image prediction…";
- message.textContent=caption?"Running the image-only prediction and the two caption comparison branches…":"Running the image-only prediction. No caption will be used…";
- try{
-  const response=await fetch(apiBase+"/api/predict",apiRequestOptions(apiBase,{method:"POST",body}));
-  const payload=await response.json();
-  if(!response.ok)throw new Error(payload.detail||"Prediction failed (HTTP "+response.status+").");
-  const results=payload.results||{};
-  if(!results.image_only)throw new Error("The API response is missing the image-only prediction.");
-  $("primary-image-result").replaceChildren(renderPrimaryImageResult(results.image_only));
-  const comparisonKeys=["text_only","multimodal"];
-  const comparisonCards=comparisonKeys.map(key=>{
-   if(results[key])return renderResultCard(key,results[key]);
-   const placeholder=document.createElement("article");placeholder.className="resultCard";
-   const h=document.createElement("h3");h.textContent=modelTitles[key];
-   const p=document.createElement("p");p.className="predicted";p.textContent="No caption supplied; this branch was not run.";
-   placeholder.append(h,p);return placeholder;
-  });
-  $("results-grid").replaceChildren(...comparisonCards);
-  message.textContent=caption
-   ?"Image-only prediction completed independently. Text-only and fusion outputs are shown separately for comparison."
-   :"Image-only prediction completed. Add a caption later to compare the BiLSTM and fusion branches.";
- }catch(error){
-  message.textContent=error.message;
- }finally{
-  runButton.disabled=!apiBase;runButton.textContent="Predict from image →";
- }
-});
-setStatus("API NOT CONNECTED","");
-message.textContent="Start FastAPI, then click Connect / Check API. Chrome may ask permission to access localhost.";
+
+drawRobustness();drawRuler(null);
+say("Check the connection to the model server, then choose an image.");
 })();
 </script>
 <script src="../../../js/app.js?v=20261119-1"></script>
