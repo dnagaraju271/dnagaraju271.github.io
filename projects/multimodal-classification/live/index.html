@@ -178,11 +178,11 @@ body:has(.mm) #space{opacity:.28}
   <input id="api-url" class="mm-input" type="url" inputmode="url" spellcheck="false" placeholder="http://127.0.0.1:8000">
   <button id="connect" class="mm-btn" type="button">Check connection</button>
   <details class="mm-help">
-    <summary>How to start the model server on your Mac</summary>
+    <summary>Use a server on your own Mac instead</summary>
     <ol>
       <li>Open Terminal in the project folder and run <code>source .venv/bin/activate</code>.</li>
       <li>Start the server with <code>python -m uvicorn src.api.main:app --port 8000</code>.</li>
-      <li>Keep <code>http://127.0.0.1:8000</code> above and choose Check connection.</li>
+      <li>Enter <code>http://127.0.0.1:8000</code> above and choose Check connection.</li>
       <li>If Chrome asks to allow access to devices on your local network, allow it. If it was blocked, open Site settings for this page and allow Local network access.</li>
     </ol>
   </details>
@@ -296,8 +296,11 @@ const ROBUSTNESS=[
 const apiInput=$("api-url"),statusEl=$("api-status"),statusText=$("api-status-text"),connectButton=$("connect"),
       runButton=$("run-prediction"),message=$("message"),form=$("predict-form"),fileInput=$("image-file"),
       drop=$("drop"),preview=$("preview-image"),captionEl=$("caption");
+const HOSTED_API="https://nagaraju271-multimodal-classifier-api.hf.space";
 let apiBase="",previewUrl="";
-apiInput.value=window.MM_API_BASE||localStorage.getItem("multimodalInferenceApi")||"http://127.0.0.1:8000";
+const saved=localStorage.getItem("multimodalInferenceApi")||"";
+const usable=u=>{try{const h=new URL(u).hostname;return !h.endsWith("trycloudflare.com")}catch(e){return false}};
+apiInput.value=window.MM_API_BASE||(usable(saved)?saved:HOSTED_API);
 
 const pct=v=>(v*100).toFixed(1)+"%";
 const title=c=>c.charAt(0).toUpperCase()+c.slice(1);
@@ -389,7 +392,7 @@ async function loadMetrics(){
   }catch(e){/* keep the published figures */}
 }
 
-async function connect(){
+async function connect(quiet){
   apiBase="";runButton.disabled=true;
   const base=baseUrl();
   if(!base){setStatus("Server address needed","error");say("Enter the model server address, for example http://127.0.0.1:8000.","error");return false}
@@ -401,13 +404,14 @@ async function connect(){
     const r=await request("/api/models/status",{cache:"no-store"});
     if(!r.ok)throw new Error("The server answered with HTTP "+r.status+" to the model check.");
     const data=await r.json();
-    if(!data.ready){setStatus("Models not ready","error");say(data.message||"The server is running, but the three models are not all loaded.","error");return false}
+    if(!data.ready){if(!quiet){setStatus("Models not ready","error");say(data.message||"The server is running, but the three models are not all loaded.","error")}return false}
     apiBase=base;localStorage.setItem("multimodalInferenceApi",base);
     setStatus("Connected, 3 models ready","online");
     say(fileInput.files[0]?"Ready. Choose Classify image.":"Connected. Choose an image to classify.");
     runButton.disabled=!fileInput.files[0];
     loadMetrics();return true;
   }catch(error){
+    if(quiet)return false;
     setStatus("Not connected","error");
     const blocked=/Failed to fetch|NetworkError|Load failed/i.test(error.message);
     say(blocked?"Could not reach "+base+". Check that the server is running, then allow local network access for this page in your browser's site settings.":error.message,"error");
@@ -430,8 +434,29 @@ fileInput.addEventListener("change",()=>useFile(fileInput.files[0]));
 ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("is-over")}));
 drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);fileInput.files=dt.files;useFile(f)});
 document.querySelectorAll(".mm-examples button").forEach(b=>b.addEventListener("click",()=>{captionEl.value=b.dataset.caption;captionEl.focus()}));
-connectButton.addEventListener("click",connect);
-apiInput.addEventListener("change",()=>{apiBase="";runButton.disabled=true;setStatus("Not connected","idle");say("Address changed. Check the connection again.")});
+let manual=false;
+connectButton.addEventListener("click",()=>{manual=true;connect(false)});
+
+/* Connect automatically. The hosted server sleeps when idle and takes up to a
+   minute or two to wake, so keep retrying it quietly for a while. */
+async function autoConnect(){
+  const first=apiInput.value.trim();
+  const candidates=[...new Set([first,HOSTED_API].filter(Boolean))];
+  for(let attempt=0;attempt<16;attempt++){
+    for(const base of candidates){
+      if(manual||apiBase)return;
+      apiInput.value=base;
+      if(attempt===0)setStatus("Connecting…","checking");
+      if(await connect(true))return;
+    }
+    if(attempt===0){setStatus("Waking the model server…","checking");say("The free hosted server sleeps when nobody uses it. It usually wakes within a minute or two.")}
+    await new Promise(r=>setTimeout(r,10000));
+  }
+  if(manual||apiBase)return;
+  apiInput.value=candidates[0];
+  await connect(false);
+}
+apiInput.addEventListener("change",()=>{manual=true;apiBase="";runButton.disabled=true;setStatus("Not connected","idle");say("Address changed. Check the connection again.")});
 
 form.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -458,7 +483,8 @@ form.addEventListener("submit",async e=>{
 });
 
 drawRobustness();drawRuler(null);
-say("Check the connection to the model server, then choose an image.");
+say("Connecting to the model server…");
+autoConnect();
 })();
 </script>
 <script src="../../../js/app.js?v=20261119-1"></script>
